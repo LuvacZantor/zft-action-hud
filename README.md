@@ -1,5 +1,10 @@
 # ZFT Action HUD v0.1.1
 
+## Development standards
+
+Zantor's Realms maintains its authoritative Foundry module development, validation, compatibility, and release policies in a centrally managed, private ZFT standards repository. New feature development is **Foundry V14-first**; the existing version numbers, supported environments, and release history documented here remain unchanged. This documentation notice does not imply V14 compatibility for a previously V13-only build.
+
+
 Stable Foundry V13 patch release. Version `0.1.1` retains the full `0.1.0` feature set (developed through `0.1.0-dev.75`) and removes the `dev.63` scene-navigation stacking override that blocked HUD clicks for player clients.
 
 ## What's new in v0.1.1
