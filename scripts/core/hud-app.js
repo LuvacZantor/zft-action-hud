@@ -140,6 +140,8 @@ export class ZFTActionHud extends HandlebarsMixin(AppV2) {
     }
     return {
       ...context,
+      moduleVersion: VERSION,
+      foundryGeneration: VERSION.split('.')[0],
       hasActor: Boolean(actor),
       actorName: actor?.name ?? 'No character selected',
       actorSubtitle: actor ? 'Select a category to browse' : 'Select a token to browse actions',
@@ -609,6 +611,10 @@ export class ZFTActionHud extends HandlebarsMixin(AppV2) {
     // Only act on an effect still exposed by the active Actor's HUD.
     const entry = adapter?.getActiveEffects?.(actor)?.effects?.find(effect => effect.id === key);
     if (!entry) return false;
+    if (entry.canRemove === false) {
+      ui.notifications?.warn('This effect is supplied by an Item. Manage it on the source Item or its native effects controls.');
+      return false;
+    }
     const realEffectId = key.startsWith('effect:') ? key.slice(7) : null;
     const statusId = key.startsWith('status:') ? key.slice(7) : null;
     const effect = realEffectId ? actor.effects?.get?.(realEffectId) : null;
@@ -889,7 +895,7 @@ export class ZFTActionHud extends HandlebarsMixin(AppV2) {
         ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
       const confirmed = await foundry.applications.api.DialogV2.confirm({
         window: { title: 'Set Hit Points to Zero' },
-        content: `<p>Set <strong>${escapeHtml(actor.name)}</strong> to 0 HP and clear temporary HP?</p><p>This does not automatically change Defeated or death saves.</p>`,
+        content: `<p>Set <strong>${escapeHtml(actor.name)}</strong> to 0 HP and clear temporary HP?</p><p>D&D5e and enabled automation handle conditions, concentration, and death-save changes using their normal rules and settings.</p>`,
         modal: true, rejectClose: false
       });
       if (!confirmed) return;
@@ -1002,7 +1008,7 @@ export class ZFTActionHud extends HandlebarsMixin(AppV2) {
       if (badge.textContent !== next || badge.hidden !== !next) {
         badge.textContent = next;
         badge.hidden = !next;
-        icon.setAttribute('aria-label', `${effect.name}; ${next ? `${next} remaining; ` : ''}right-click to remove`);
+        icon.setAttribute('aria-label', `${effect.name}; ${next ? `${next} remaining; ` : ''}${effect.canRemove === false ? 'managed by source Item' : 'right-click to remove'}`);
       }
       // The tooltip may change from 2h15m to 2h14m even while a compact badge
       // still displays 3h. Only re-enrich the affected icon, never all effects.
@@ -1179,6 +1185,8 @@ export class ZFTActionHud extends HandlebarsMixin(AppV2) {
         ui.notifications?.warn('This cached spell no longer has a valid source Item/Activity. Reimport or repair the source.');
       } else if (outcome?.status === 'denied') {
         ui.notifications?.warn('Cannot use this Item: it is unavailable or you do not have ownership.');
+      } else if (outcome?.status === 'unavailable') {
+        ui.notifications?.warn('This action is currently unavailable. Check its native Item or Activity requirements.');
       } else if (outcome?.status === 'unsupported' || !outcome) {
         ui.notifications?.warn('This RPG adapter cannot execute that Item.');
       } // An undefined result means the player cancelled a native dialog.

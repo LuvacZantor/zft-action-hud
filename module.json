@@ -1,17 +1,16 @@
 {
   "id": "zft-action-hud",
   "title": "ZFT Action HUD",
-  "description": "V13-targeted D&D5e action HUD with native action menus, configurable character hotbar, macro libraries, resource displays, and themes. V14 support is not yet verified.",
-  "version": "0.1.1",
+  "description": "V14 development build of the D&D5e action HUD with native action menus, configurable character hotbar, macro libraries, resource displays, and themes. Live acceptance pending.",
+  "version": "14.0.0-dev.2",
   "authors": [
     {
       "name": "Luvac Zantor"
     }
   ],
   "compatibility": {
-    "minimum": "13",
-    "verified": "13.351",
-    "maximum": "13"
+    "minimum": "14.371",
+    "maximum": "14"
   },
   "esmodules": [
     "scripts/main.js"
@@ -25,8 +24,8 @@
         "id": "dnd5e",
         "type": "system",
         "compatibility": {
-          "minimum": "5.2.5",
-          "verified": "5.2.5"
+          "minimum": "6.1.1",
+          "maximum": "6.1.1"
         }
       }
     ]

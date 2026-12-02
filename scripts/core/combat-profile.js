@@ -1,5 +1,6 @@
 import { MODULE_ID } from './settings.js';
 import { hotbarProfiles } from './actor-quick-access.js';
+import { sameActor } from './document-context.js';
 
 /** Optional per-client automation. Tracks temporary switches only in this
  * browser session; never imposes a combat profile on other players. */
@@ -13,7 +14,8 @@ export class CombatProfileCoordinator {
     const enabled = game.settings.get(MODULE_ID, 'autoCombatProfile');
     const combat = game.combat;
     const participating = Boolean(actor && enabled && combat?.started &&
-      [...(combat.combatants ?? [])].some(entry => entry.actor?.id === actor.id || entry.actorId === actor.id));
+      [...(combat.combatants ?? [])].some(entry => entry.actor
+        ? sameActor(entry.actor, actor) : !actor.isToken && entry.actorId === actor.id));
     if (this.session && (!participating || this.session.actorUuid !== actor?.uuid || this.session.combatId !== combat?.id)) {
       const previous = this.session;
       this.session = null;

@@ -7,7 +7,9 @@ const POPUP_ID = 'zft-action-hud-effect-tooltip';
 
 /** Render sanitized, read-only effect details from the system adapter. */
 export async function renderEffectTooltip(entry) {
-  const fragment = await renderDescriptionHtml(entry.descriptionHtml);
+  const fragment = await renderDescriptionHtml(entry.descriptionHtml, {
+    document: entry.document, rollData: entry.rollData
+  });
   const holder = document.createElement('div');
   if (fragment) holder.append(fragment);
   const context = {

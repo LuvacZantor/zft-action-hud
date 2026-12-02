@@ -10,9 +10,9 @@ import { getDnd5eItemResources, getDnd5eActorResources } from './dnd5e-resource-
 import { collectActivitySummaries, formatDnd5eRange } from './dnd5e-activity-preview.js';
 
 /**
- * D&D5e 5.x adapter. The core handles presentation and asks adapters to execute.
+ * D&D5e 6.x adapter. The core handles presentation and asks adapters to execute.
  * Item5e.use() delegates to native Activity execution / choice dialogs, preserving
- * the system and Midi-QOL/CPR hooks. V14 + D&D5e 6.x need separate live tests.
+ * the system and Midi-QOL/CPR hooks. V14 live acceptance remains required.
  */
 const CATEGORY_DEFS = Object.freeze([
   { id: 'weapons', label: 'Weapons', icon: 'fa-solid fa-swords', types: ['weapon'] },
@@ -168,13 +168,28 @@ export const dnd5eAdapter = Object.freeze({
     const resolved = resolveSource(actor, id);
     return Boolean(resolved) || Boolean(actor?.items?.get(id));
   },
+  /** Stable reference identity is independent of temporary visibility. Hiding
+   * an action must never erase Favorites or rewrite its saved hotbar slot. */
+  getActionIdentity(actor, id) {
+    const resolved = resolveSource(actor, id);
+    if (!resolved) return null;
+    const { item, activity, cast } = resolved;
+    const cache = cast ? Array.from(actor.items.values()).find(spell =>
+      spell.type === 'spell' && cachedForActivity(spell) === id) : null;
+    return {
+      id, name: cache?.name ?? (cast ? (String(activity.name ?? '').trim() || item.name) : item.name),
+      img: cache?.img || activity?.img || item.img || '', type: cast ? null : item.type,
+      synthetic: cast
+    };
+  },
   rollCheck: rollDnd5eCheck,
   getCheckShortcuts: getDnd5eCheckShortcuts,
   getCheckShortcut: getDnd5eCheckShortcut,
   getCategories(actor, favoriteIds = []) {
     if (!actor?.items) return [];
     const favorites = new Set(favoriteIds);
-    const items = Array.from(actor.items.values());
+    const allItems = Array.from(actor.items.values());
+    const items = allItems.filter(item => item.isHidden !== true);
     const preferences = {};
     for (const setting of this.inventorySettings) {
       preferences[setting] = game.settings.get('zft-action-hud', setting);
@@ -185,7 +200,7 @@ export const dnd5eAdapter = Object.freeze({
     if (items.some(item => !knownTypes.has(item.type))) {
       definitions.push({ id: 'other', label: 'Other', icon: 'fa-solid fa-ellipsis', types: [] });
     }
-    const spellActions = collectSpellActions(items);
+    const spellActions = collectSpellActions(allItems);
     const itemCategories = definitions.map(def => {
       const categoryItems = def.id === 'spells' ? [] : items.filter(item =>
         def.id === 'other' ? !knownTypes.has(item.type) : def.types.includes(item.type));
@@ -243,7 +258,8 @@ export const dnd5eAdapter = Object.freeze({
   },
   async inspectItem(actor, id) {
     const resolved = resolveSource(actor, id);
-    if (!resolved || !resolved.item.isOwner) return false;
+    if (!resolved || !resolved.item.isOwner || resolved.item.isHidden === true ||
+        resolved.activity?.isHidden === true) return false;
     const sheet = resolved.item.sheet;
     if (!sheet) return false;
     // ApplicationV2 and legacy ApplicationV1 Item sheets expose bringToFront().
@@ -256,6 +272,8 @@ export const dnd5eAdapter = Object.freeze({
     const resolved = resolveSource(actor, id);
     if (!resolved || !resolved.item.isOwner) return null;
     const { item, activity, cast } = resolved;
+    if (item.isHidden === true || activity?.isHidden === true ||
+        (cast && activity.displayInSpellbook === false)) return null;
     const cache = cast ? Array.from(actor.items.values()).find(spell => spell.type === 'spell' && cachedForActivity(spell) === id) : null;
     const system = (cache ?? item).system ?? {};
     const activation = system.activation ?? {};
@@ -290,11 +308,18 @@ export const dnd5eAdapter = Object.freeze({
     const resolved = resolveSource(actor, id);
     if (!resolved || !resolved.item.isOwner) return { status: 'denied' };
     const { item, activity, cast } = resolved;
+    if (item.isHidden === true || item.canUse === false || activity?.isHidden === true)
+      return { status: 'unavailable' };
     // Never invoke a cached spell clone as an independent cast. Use its
     // original source Activity so native resource/slot handling stays intact.
     if (!cast && cachedForActivity(item)) return { status: 'source-missing' };
     if (cast && (typeof activity.use !== 'function' || activity.canUse === false)) return { status: 'unsupported' };
     if (!cast && typeof item.use !== 'function') return { status: 'unsupported' };
+    const activities = !cast ? Array.from(item.system?.activities?.values?.() ??
+      Object.values(item.system?.activities ?? {})) : [];
+    // Item.use() otherwise posts a card when all its activities are hidden.
+    if (activities.length && !activities.some(entry => entry.isHidden !== true && entry.canUse !== false))
+      return { status: 'unavailable' };
     // Activity selection, targeting, configuration, consumption, and automation
     // remain owned by D&D5e and its installed workflow modules.
     const result = cast ? await activity.use() : await item.use();

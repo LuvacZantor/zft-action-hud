@@ -1,3 +1,17 @@
+# ZFT Action HUD V14 development checkpoint
+
+Current source checkpoint: `14.0.0-dev.2` on `develop-v14`, based on the delivered dev.2 build. Next action: retest Merrick's effect row, an applied untimed condition and a timed buff. Confirm permanent item bonuses still apply, and confirm the header reads V14. See [BUILD-NOTES.md](docs/BUILD-NOTES.md). See [development handoff](docs/DEVELOPMENT_HANDOFF.md). No stable promotion or release; full live acceptance remains pending.
+
+## Historical dev.1 status
+
+# ZFT Action HUD V14 development status
+
+Current local build: `14.0.0-dev.1`, based on `develop-v14` at `853ef7ae845295738c95c2a5d2f3635c54a7b551` (stable 0.1.1). Next action: install in the independent V14 lab and perform the first GM/Player test sequence in [BUILD-NOTES.md](docs/BUILD-NOTES.md). Broader live automation and visual acceptance remain pending. No promotion, tag or release is authorized or performed.
+
+## Historical roadmap
+
+The original roadmap below is preserved as historical planning, including its original version and publication-status statements.
+
 # ZFT Action HUD: Development Roadmap
 
 Updated: 2026-10-17  

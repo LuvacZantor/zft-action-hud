@@ -1,3 +1,35 @@
+# ZFT Action HUD v14.0.0-dev.2
+
+Development checkpoint on `develop-v14`, approved December 2, 2026. Target: Foundry 14.371 / D&D5e 6.1.1. Locally validated; broader live acceptance pending. This README owns current branch routing. See [development handoff](docs/DEVELOPMENT_HANDOFF.md) for exact artifact provenance and preservation requirements.
+
+- Shows applied conditions, including untimed conditions, and temporary buffs/debuffs.
+- Hides permanent passive bonuses supplied by Items or Actor features from the icon row. Their mechanics and active-source indicators remain unchanged.
+- Keeps Item-supplied temporary effects read-only, with native concealment/suppression rules respected.
+- Derives the HUD's V14 heading and version tooltip from the running module, correcting the stale V13 text.
+- Complete ZIP, six textures, saved settings, profiles, Favorites, native workflows and dev.1 compatibility fixes retained.
+
+See [current build notes and quick test](docs/BUILD-NOTES.md). Install `zft-action-hud-v14.0.0-dev.2.zip` in the V14 lab. The runtime matches the delivered dev.2 ZIP. No stable promotion, tag or GitHub Release is part of this checkpoint.
+
+## Historical dev.1 documentation
+
+The following sections describe the previous build. Its broader Item-effect icon display is superseded by dev.2.
+
+# ZFT Action HUD v14.0.0-dev.1
+
+First Foundry V14 development build, based on stable 0.1.1 with its player-click fix. Target: Foundry 14.371 and D&D5e 6.1.1. Status: locally validated; live GM/Player acceptance pending. GitHub remains at the stable baseline.
+
+- Native V14 effect units and expiry descriptions, concealed/suppressed state, and safe read-only display of Item-supplied effects.
+- Native hidden Item/Activity and Cast spellbook handling, with saved shortcut identities retained while unavailable.
+- Native Item/Activity, check, Macro, consumption and permission workflows retained.
+- Full Actor UUID matching for refresh and combat-profile selection; HP confirmation acknowledges native automation.
+- Existing settings, flags, profiles, public API, seven themes, six textures and CSS geometry preserved.
+
+See [build notes and live tests](docs/BUILD-NOTES.md). Complete manual-install ZIP: `zft-action-hud-v14.0.0-dev.1.zip`. Run `python3 tools/build.py` to reproduce the package and extracted-source tests. No npm installation is required. This is a V14-only test build; V13 rollback remains stable 0.1.1.
+
+## Historical stable V13 documentation
+
+The following original 0.1.1 and earlier notes describe historical builds and do not claim current V14 acceptance. Their old version and installation statements are retained as history.
+
 # ZFT Action HUD v0.1.1
 
 ## Development standards

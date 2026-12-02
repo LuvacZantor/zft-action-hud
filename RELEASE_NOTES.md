@@ -1,3 +1,22 @@
+# ZFT Action HUD v14.0.0-dev.2 | V14 development
+
+- Limit the effects strip to conditions and temporary effects, preserving untimed conditions and temporary Item buffs. Permanent passive Item/feature bonuses still apply but no longer fill the icon row.
+- Preserve source highlights for active passive bonuses. This is presentation filtering, with no effect/document/flag/settings mutation or migration.
+- Correct the stale V13 heading using runtime version/generation context.
+- Preserve all dev.1 functionality and assets. Local regression/package validation passed; live acceptance pending. Source checkpoint on `develop-v14`; no stable promotion, tag or release.
+
+See [BUILD-NOTES.md](docs/BUILD-NOTES.md) for installation and exact test expectations.
+
+## Historical dev.1 release notes
+
+# ZFT Action HUD v14.0.0-dev.1 | V14 development
+
+Target: Foundry 14.371 / D&D5e 6.1.1. Live acceptance pending. See [BUILD-NOTES.md](docs/BUILD-NOTES.md) for exact changes, preservation, tests and installation.
+
+Adapts native effect duration units/expiry and visibility, adds safe read-only Item effect display, preserves hidden shortcut identities, guards unavailable use, refreshes by full Actor UUID, and corrects HP side-effect wording. Native roll/Macro/Item/Activity execution, data schema, settings, textures and CSS geometry are preserved. Includes regression tests and a deterministic complete manual-install build recipe. No GitHub write or release occurred.
+
+## Historical V13 release notes
+
 # ZFT Action HUD v0.1.1 | Foundry V13
 
 ## Patch changes (v0.1.1)

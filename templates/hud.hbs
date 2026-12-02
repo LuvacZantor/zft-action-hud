@@ -3,7 +3,7 @@
       <section class="zft-hud-effects-strip" aria-label="Active effects and conditions">
         <div class="zft-hud-effects-icons">
           {{#each activeEffects}}
-          <span class="zft-hud-effect" data-hud-effect="{{id}}" aria-label="{{name}}; {{#if durationShort}}{{durationShort}} remaining; {{/if}}right-click to remove" tabindex="0">
+          <span class="zft-hud-effect" data-hud-effect="{{id}}" aria-label="{{name}}; {{#if durationShort}}{{durationShort}} remaining; {{/if}}{{#if canRemove}}right-click to remove{{else}}managed by source Item{{/if}}" tabindex="0">
             <img src="{{img}}" alt="" loading="lazy" />
             <small class="zft-hud-effect-duration" data-effect-duration {{#unless durationShort}}hidden{{/unless}}>{{durationShort}}</small>
           </span>
@@ -17,7 +17,7 @@
     <header class="zft-hud-heading" data-drag-handle title="Unlock HUD to drag">
       <span class="zft-hud-insignia" aria-hidden="true">✦</span>
       <span class="zft-hud-brand">ZFT <span>ACTION HUD</span></span>
-      <span class="zft-hud-heading-status">DEVELOPMENT · V13</span>
+      <span class="zft-hud-heading-status" title="Version {{moduleVersion}}">DEVELOPMENT · V{{foundryGeneration}}</span>
       <span class="zft-hud-handle" aria-hidden="true"><i class="fa-solid fa-grip-lines"></i></span>
       <div class="zft-hud-heading-actions">
         {{#if sharedMacroConfigured}}<button type="button" data-hud-control="shared-macros" title="Open Shared Macro Library" aria-label="Open Shared Macro Library" aria-pressed="false"><i class="fa-solid fa-book-open"></i></button>{{/if}}

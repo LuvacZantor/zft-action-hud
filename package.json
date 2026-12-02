@@ -1,0 +1,10 @@
+{
+  "name": "zft-action-hud",
+  "version": "14.0.0-dev.2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/v14-compatibility.test.mjs",
+    "build": "python3 tools/build.py"
+  }
+}

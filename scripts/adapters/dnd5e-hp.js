@@ -1,7 +1,8 @@
 /** D&D5e HP adjustments. Keep all system-dependent mutation out of HUD core.
  * Damage consumes temporary HP before regular HP. Healing cannot exceed effective max.
  * Manual Temp HP setting replaces the current value (including lower values or zero).
- * Never change defeated/death saves.
+ * HUD writes only HP fields; native system hooks retain control of conditions,
+ * concentration and death-save behavior triggered by those updates.
  */
 export function calculateHpUpdate(hp, mode, amount = 0) {
   const value = Number(hp?.value);

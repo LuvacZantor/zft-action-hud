@@ -4,6 +4,7 @@ import { dnd5eAdapter } from './adapters/dnd5e.js';
 import { ZFTActionHud } from './core/hud-app.js';
 import { debugLog } from './core/debug.js';
 import { hasPendingHotbarSelection } from './core/actor-quick-access.js';
+import { sameActor, effectAffectsActor } from './core/document-context.js';
 
 const LOG = `[ZFT] 🛠️ v${VERSION} | Action HUD`;
 let app;
@@ -46,7 +47,7 @@ Hooks.once('ready', async () => {
     await app?._customHotbar?.syncCombatProfile();
   })(); });
   Hooks.on('updateActor', (actor, changes) => {
-    if (actor?.id !== app?._actor?.id) return;
+    if (!sameActor(actor, app?._actor)) return;
     // HP-only updates can happen frequently. Never rebuild the action browser for these.
     const keys = Object.keys(changes || {});
     // Profile flag writes must not force a complete HUD or hotbar rebuild.
@@ -78,14 +79,13 @@ Hooks.once('ready', async () => {
   });
   for (const hook of ['createItem', 'updateItem', 'deleteItem']) {
     Hooks.on(hook, item => {
-      if (item?.parent?.id === app?._actor?.id) update();
+      if (sameActor(item?.parent, app?._actor)) update();
     });
   }
   // Native Actor effects, statuses, combat rounds, and game-time duration updates.
   for (const hook of ['createActiveEffect', 'updateActiveEffect', 'deleteActiveEffect']) {
     Hooks.on(hook, effect => {
-      if (effect?.parent?.uuid === app?._actor?.uuid ||
-          (effect?.parent?.id && effect.parent.id === app?._actor?.id)) update();
+      if (effectAffectsActor(effect, app?._actor)) update();
     });
   }
   const combatChange = () => {

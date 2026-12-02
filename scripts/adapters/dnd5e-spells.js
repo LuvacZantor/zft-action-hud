@@ -88,6 +88,7 @@ export function collectSpellActions(items) {
   for (const spell of spells) {
     const link = cachedForActivity(spell);
     if (!link) {
+      if (spell.isHidden === true) continue;
       const group = spellGroup(spell);
       if (group) normal.push({ id: spell.id ?? spell._id, item: spell, group });
       continue;
@@ -108,6 +109,9 @@ export function collectSpellActions(items) {
       const id = castActionId(sourceId, activityId);
       const cached = cacheByAction.get(id) ?? [];
       if (cached.length) linked.add(id);
+      // Track the link before visibility filtering so a suppressed source never
+      // reappears as a supposedly orphaned cached spell.
+      if (item.isHidden === true || activity.isHidden === true || activity.displayInSpellbook === false) continue;
       const spell = cached[0] ?? null;
       const sourceKind = isFeatureSpellSource(item) ? 'feature' : 'item';
       // Equipment and consumables already appear in their normal inventory
@@ -131,6 +135,7 @@ export function collectSpellActions(items) {
     if (linked.has(id)) continue;
     // A missing source must never cause a cached copy to become castable.
     const spell = duplicates[0];
+    if (spell.isHidden === true) continue;
     // Preserve dev.41 safety for broken cached cast references: unprepared
     // copies are not standalone executable Items, even when listed on a sheet.
     if (Number(spell?.system?.prepared) === 0) continue;

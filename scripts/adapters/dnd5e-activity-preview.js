@@ -215,5 +215,6 @@ export function summarizeActivity(activity, item, data = {}) {
 export function collectActivitySummaries(item, selectedActivity = null, data = null) {
   const rollData = data || item?.getRollData?.() || item?.parent?.getRollData?.() || {};
   const activities = selectedActivity ? [selectedActivity] : values(item?.system?.activities);
-  return activities.map(activity => summarizeActivity(activity, item, rollData));
+  return activities.filter(activity => activity.isHidden !== true)
+    .map(activity => summarizeActivity(activity, item, rollData));
 }

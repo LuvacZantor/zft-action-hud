@@ -1,0 +1,343 @@
+{
+  "module": "zft-action-hud",
+  "version": "14.0.0-dev.2",
+  "base_repository": "LuvacZantor/zft-action-hud",
+  "base_branch": "develop-v14",
+  "base_commit": "853ef7ae845295738c95c2a5d2f3635c54a7b551",
+  "previous_build": {
+    "version": "14.0.0-dev.1",
+    "archive_sha256": "a7f35ce54825a4376746fda49698c2219e3da2dae05ccfc1411039ccbf034290",
+    "scope": "Display conditions and temporary effects; hide passive bonuses; correct HUD generation label."
+  },
+  "remote_source_contains_changes": false,
+  "channel": "manual-extraction",
+  "evidence": "locally-validated; live Foundry acceptance pending",
+  "files": 58,
+  "javascript_syntax_checks": 36,
+  "relative_imports": 81,
+  "tests": 49,
+  "test_result": "TAP version 13\n# Subtest: V14 duration minutes retains its native unit and localized label\nok 1 - V14 duration minutes retains its native unit and localized label\n  ---\n  duration_ms: 2.518529\n  type: 'test'\n  ...\n# Subtest: V14 duration rounds retains its native unit and localized label\nok 2 - V14 duration rounds retains its native unit and localized label\n  ---\n  duration_ms: 0.753581\n  type: 'test'\n  ...\n# Subtest: V14 duration turns retains its native unit and localized label\nok 3 - V14 duration turns retains its native unit and localized label\n  ---\n  duration_ms: 0.263042\n  type: 'test'\n  ...\n# Subtest: V14 duration hours retains its native unit and localized label\nok 4 - V14 duration hours retains its native unit and localized label\n  ---\n  duration_ms: 0.281593\n  type: 'test'\n  ...\n# Subtest: V14 duration days retains its native unit and localized label\nok 5 - V14 duration days retains its native unit and localized label\n  ---\n  duration_ms: 0.858979\n  type: 'test'\n  ...\n# Subtest: V14 duration months retains its native unit and localized label\nok 6 - V14 duration months retains its native unit and localized label\n  ---\n  duration_ms: 0.379838\n  type: 'test'\n  ...\n# Subtest: V14 duration years retains its native unit and localized label\nok 7 - V14 duration years retains its native unit and localized label\n  ---\n  duration_ms: 0.626083\n  type: 'test'\n  ...\n# Subtest: V14 seconds use calendar-aware compact formatting\nok 8 - V14 seconds use calendar-aware compact formatting\n  ---\n  duration_ms: 0.398797\n  type: 'test'\n  ...\n# Subtest: event-only expiry keeps its native description without a fake countdown\nok 9 - event-only expiry keeps its native description without a fake countdown\n  ---\n  duration_ms: 0.40013\n  type: 'test'\n  ...\n# Subtest: zero countdown awaiting an expiry event is not called expired\nok 10 - zero countdown awaiting an expiry event is not called expired\n  ---\n  duration_ms: 0.563788\n  type: 'test'\n  ...\n# Subtest: native expired state and absent remaining never show a total as a countdown\nok 11 - native expired state and absent remaining never show a total as a countdown\n  ---\n  duration_ms: 0.337629\n  type: 'test'\n  ...\n# Subtest: legacy second durations retain their existing formatting\nok 12 - legacy second durations retain their existing formatting\n  ---\n  duration_ms: 0.781536\n  type: 'test'\n  ...\n# Subtest: effect isConcealed cannot reappear through status fallback\nok 13 - effect isConcealed cannot reappear through status fallback\n  ---\n  duration_ms: 1.790315\n  type: 'test'\n  ...\n# Subtest: effect isSuppressed cannot reappear through status fallback\nok 14 - effect isSuppressed cannot reappear through status fallback\n  ---\n  duration_ms: 0.218843\n  type: 'test'\n  ...\n# Subtest: effect disabled cannot reappear through status fallback\nok 15 - effect disabled cannot reappear through status fallback\n  ---\n  duration_ms: 0.230038\n  type: 'test'\n  ...\n# Subtest: effect active cannot reappear through status fallback\nok 16 - effect active cannot reappear through status fallback\n  ---\n  duration_ms: 0.336141\n  type: 'test'\n  ...\n# Subtest: direct Actor effects retain IDs and native Item effects are read-only and deduplicated\nok 17 - direct Actor effects retain IDs and native Item effects are read-only and deduplicated\n  ---\n  duration_ms: 0.819629\n  type: 'test'\n  ...\n# Subtest: reading native applicable effects does not mutate an array-backed Actor collection\nok 18 - reading native applicable effects does not mutate an array-backed Actor collection\n  ---\n  duration_ms: 0.354664\n  type: 'test'\n  ...\n# Subtest: structured native origins highlight the correct local source, not a colliding foreign ID\nok 19 - structured native origins highlight the correct local source, not a colliding foreign ID\n  ---\n  duration_ms: 0.555659\n  type: 'test'\n  ...\n# Subtest: removing an Item-granted effect never opens confirmation or deletes its definition\nok 20 - removing an Item-granted effect never opens confirmation or deletes its definition\n  ---\n  duration_ms: 0.905795\n  type: 'test'\n  ...\n# Subtest: effect removal cancel and expiration during confirmation make no mutation\nok 21 - effect removal cancel and expiration during confirmation make no mutation\n  ---\n  duration_ms: 0.992743\n  type: 'test'\n  ...\n# Subtest: an owned direct effect is deleted once after confirmation\nok 22 - an owned direct effect is deleted once after confirmation\n  ---\n  duration_ms: 0.788746\n  type: 'test'\n  ...\n# Subtest: hidden item and hidden Cast disappear without showing their cached spell as orphaned\nok 23 - hidden item and hidden Cast disappear without showing their cached spell as orphaned\n  ---\n  duration_ms: 1.12973\n  type: 'test'\n  ...\n# Subtest: native spellbook preference is respected and ordinary spells remain\nok 24 - native spellbook preference is respected and ordinary spells remain\n  ---\n  duration_ms: 0.790987\n  type: 'test'\n  ...\n# Subtest: saved Cast Favorites survive temporary hiding and another Favorite edit\nok 25 - saved Cast Favorites survive temporary hiding and another Favorite edit\n  ---\n  duration_ms: 2.728567\n  type: 'test'\n  ...\n# Subtest: hidden ordinary items are absent from categories and cannot be used\nok 26 - hidden ordinary items are absent from categories and cannot be used\n  ---\n  duration_ms: 2.145212\n  type: 'test'\n  ...\n# Subtest: all unavailable activities do not fall through to a misleading native card\nok 27 - all unavailable activities do not fall through to a misleading native card\n  ---\n  duration_ms: 0.600162\n  type: 'test'\n  ...\n# Subtest: normal Item use and Cast use delegate exactly once and preserve native cancellation\nok 28 - normal Item use and Cast use delegate exactly once and preserve native cancellation\n  ---\n  duration_ms: 1.027099\n  type: 'test'\n  ...\n# Subtest: a missing Cast source never makes a cached clone independently executable\nok 29 - a missing Cast source never makes a cached clone independently executable\n  ---\n  duration_ms: 0.512459\n  type: 'test'\n  ...\n# Subtest: activity previews omit hidden rider details\nok 30 - activity previews omit hidden rider details\n  ---\n  duration_ms: 0.670539\n  type: 'test'\n  ...\n# Subtest: UUID comparisons separate synthetic Actors sharing one base ID\nok 31 - UUID comparisons separate synthetic Actors sharing one base ID\n  ---\n  duration_ms: 0.591973\n  type: 'test'\n  ...\n# Subtest: combat auto-profile ignores a different unlinked token from the same base Actor\nok 32 - combat auto-profile ignores a different unlinked token from the same base Actor\n  ---\n  duration_ms: 0.779654\n  type: 'test'\n  ...\n# Subtest: temp-HP-first damage writes only native HP fields and respects ownership\nok 33 - temp-HP-first damage writes only native HP fields and respects ownership\n  ---\n  duration_ms: 0.654412\n  type: 'test'\n  ...\n# Subtest: native spell-slot bounds and spent/max resource values remain intact\nok 34 - native spell-slot bounds and spent/max resource values remain intact\n  ---\n  duration_ms: 0.746571\n  type: 'test'\n  ...\n# Subtest: players can spend Inspiration but cannot grant it\nok 35 - players can spend Inspiration but cannot grant it\n  ---\n  duration_ms: 0.597702\n  type: 'test'\n  ...\n# Subtest: ability/save/skill/tool checks keep object-form native dispatch\nok 36 - ability/save/skill/tool checks keep object-form native dispatch\n  ---\n  duration_ms: 0.683\n  type: 'test'\n  ...\n# Subtest: profile shrink/re-expand retains slot 399, divider labels, colors and built-ins\nok 37 - profile shrink/re-expand retains slot 399, divider labels, colors and built-ins\n  ---\n  duration_ms: 4.636759\n  type: 'test'\n  ...\n# Subtest: ambiguous imported references stay unresolved\nok 38 - ambiguous imported references stay unresolved\n  ---\n  duration_ms: 0.446781\n  type: 'test'\n  ...\n# Subtest: Macro execution remains native and cannot bypass native execution denial\nok 39 - Macro execution remains native and cannot bypass native execution denial\n  ---\n  duration_ms: 0.785355\n  type: 'test'\n  ...\n# Subtest: all 49 setting identities, scopes, types and defaults match the stable baseline\nok 40 - all 49 setting identities, scopes, types and defaults match the stable baseline\n  ---\n  duration_ms: 1.529721\n  type: 'test'\n  ...\n# Subtest: complete baseline, protected source, theme assets and CSS geometry are preserved\nok 41 - complete baseline, protected source, theme assets and CSS geometry are preserved\n  ---\n  duration_ms: 15.409736\n  type: 'test'\n  ...\n# Subtest: permanent Item bonuses leave the strip while their source stays active\nok 42 - permanent Item bonuses leave the strip while their source stays active\n  ---\n  duration_ms: 0.285454\n  type: 'test'\n  ...\n# Subtest: permanent Actor feature bonuses are hidden without changing their state\nok 43 - permanent Actor feature bonuses are hidden without changing their state\n  ---\n  duration_ms: 0.207539\n  type: 'test'\n  ...\n# Subtest: untimed native conditions remain visible\nok 44 - untimed native conditions remain visible\n  ---\n  duration_ms: 0.185443\n  type: 'test'\n  ...\n# Subtest: registered applied statuses remain visible without a temporary duration\nok 45 - registered applied statuses remain visible without a temporary duration\n  ---\n  duration_ms: 0.190612\n  type: 'test'\n  ...\n# Subtest: temporary Item buffs remain visible and read-only\nok 46 - temporary Item buffs remain visible and read-only\n  ---\n  duration_ms: 0.316211\n  type: 'test'\n  ...\n# Subtest: native temporary classification wins over duration guesses and names\nok 47 - native temporary classification wins over duration guesses and names\n  ---\n  duration_ms: 0.232891\n  type: 'test'\n  ...\n# Subtest: informational passive statuses do not become condition tiles\nok 48 - informational passive statuses do not become condition tiles\n  ---\n  duration_ms: 0.138855\n  type: 'test'\n  ...\n# Subtest: HUD heading gets the current generation and version from runtime context\nok 49 - HUD heading gets the current generation and version from runtime context\n  ---\n  duration_ms: 1.099206\n  type: 'test'\n  ...\n1..49\n# tests 49\n# suites 0\n# pass 49\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 296.087624\n",
+  "css_geometry": "exact stable 0.1.1 stylesheet body preserved; version comment updated",
+  "css_handlebars_compilation": "not performed; native Foundry rendering pending",
+  "archive": "zft-action-hud-v14.0.0-dev.2.zip",
+  "bytes": 2391487,
+  "sha256": "1eef0126bc97b83a5fec9f2698ae1f36b4dec23dd39f6c28bb6d2d02e1d0e53a",
+  "source_files": [
+    {
+      "path": "LICENSE",
+      "sha256": "b1e011e213bf927fda561cb53f79c6790c411393a1d3f7db027461af95ac45c6",
+      "bytes": 1069
+    },
+    {
+      "path": "README.md",
+      "sha256": "740d0dccc458c515849b3463775ac04bd58439c00be91c08a088d05269b2f9f3",
+      "bytes": 84508
+    },
+    {
+      "path": "RELEASE_NOTES.md",
+      "sha256": "f20fa009f886e29aa8c9a554e60bd6ce506acc2662e4c92248da175403573a06",
+      "bytes": 4301
+    },
+    {
+      "path": "ROADMAP.md",
+      "sha256": "c91decee0477e9ea3e60492950593dac17f2bfbdadf03d724e7d7ca86f26a6d3",
+      "bytes": 9250
+    },
+    {
+      "path": "assets/textures/README.md",
+      "sha256": "5c0115685caa09318b17f5b9228acfe3199991edd47e1f76897fab4aab0f17d0",
+      "bytes": 514
+    },
+    {
+      "path": "assets/textures/crimson_ember.webp",
+      "sha256": "f6e8b0a496c64acdd902691e226737d8b73af177a46c11dd17e93ec0514e1711",
+      "bytes": 342276
+    },
+    {
+      "path": "assets/textures/emerald_grove.webp",
+      "sha256": "c27f883b88db1ef5d6cc5aea2d6cdaadafca1d756633b79621b5c6dfda1762d0",
+      "bytes": 355980
+    },
+    {
+      "path": "assets/textures/gothic_arcane.webp",
+      "sha256": "28d04eff875260a8f3d8c3093377cdd0e22468ee3ea7db1b069ecb1ac7380663",
+      "bytes": 411278
+    },
+    {
+      "path": "assets/textures/midnight_steel.webp",
+      "sha256": "aac1ed076667b683b8368b67357c00cb6803e9fbc2291879df445b5262b072fa",
+      "bytes": 301496
+    },
+    {
+      "path": "assets/textures/royal_saphire.webp",
+      "sha256": "e27806bcab47b4ce7457df9045ba8084b1747bc03dbc73491f5b1662e5dd39ed",
+      "bytes": 445154
+    },
+    {
+      "path": "assets/textures/sunlit_parchment.webp",
+      "sha256": "efafa15db808fb6c4fcec78e8fdb87279a3d3c1737dc853a9c5ffcf1bb24658b",
+      "bytes": 333368
+    },
+    {
+      "path": "docs/BUILD-NOTES.md",
+      "sha256": "8abf88d99c627fb997c7c320a68aef34f2fb42a45a8064ad60b78c2a11f57cce",
+      "bytes": 4101
+    },
+    {
+      "path": "docs/history/BUILD-NOTES-14.0.0-dev.1.md",
+      "sha256": "f70ae3e84ece0622d2945d543fd6ddc12ba6244308f62a7da74348be8d3c7cca",
+      "bytes": 6078
+    },
+    {
+      "path": "module.json",
+      "sha256": "3d2b3df347d708aebb88ce39250f91a71cb6ab80b48a81fc03aeb8dddcc08d2b",
+      "bytes": 882
+    },
+    {
+      "path": "package.json",
+      "sha256": "75d52a8cc6a16a7b320dadd76b783729861e935827dcb67fd761abf56789ec20",
+      "bytes": 217
+    },
+    {
+      "path": "scripts/adapters/dnd5e-activity-preview.js",
+      "sha256": "35bcdaeebcf067ee9abd61eb8c53507d1b0e540ad65f8f7c8d65b171946050da",
+      "bytes": 11088
+    },
+    {
+      "path": "scripts/adapters/dnd5e-checks.js",
+      "sha256": "00b1f6fc24d4618e223323d3e59a251ef1ed8e1eff0150f2040c0d05530b6517",
+      "bytes": 9909
+    },
+    {
+      "path": "scripts/adapters/dnd5e-effects.js",
+      "sha256": "4957fcdcc5bce1c4dc6290b235ec307881ca7b993d565d009944a7bf0ba6a8e5",
+      "bytes": 11839
+    },
+    {
+      "path": "scripts/adapters/dnd5e-hp.js",
+      "sha256": "e7f259ad1a4179dc27662f88d48542b2ad7cc9560ce2de3495a6d8bc9c21870f",
+      "bytes": 2183
+    },
+    {
+      "path": "scripts/adapters/dnd5e-inspiration.js",
+      "sha256": "aec93c3aa1ebeee32cda7f9b76b65923dfaa16f4211dbbf8975d852b2393fa29",
+      "bytes": 921
+    },
+    {
+      "path": "scripts/adapters/dnd5e-item-state.js",
+      "sha256": "2711d7fc50ddcafe5920586ad654ba93579c40d44c1c59b78f2d8fc6734374b1",
+      "bytes": 1723
+    },
+    {
+      "path": "scripts/adapters/dnd5e-resource-indicators.js",
+      "sha256": "dc63c1b044f727c624199c73783431c5c70d7402bb312b14ee4bfdd0190d4d7c",
+      "bytes": 3396
+    },
+    {
+      "path": "scripts/adapters/dnd5e-spell-slots.js",
+      "sha256": "85f8875a20df48f4b034f437d990a5a8d6a1fd1ec92681bf37997fcfe36c0e4d",
+      "bytes": 2257
+    },
+    {
+      "path": "scripts/adapters/dnd5e-spells.js",
+      "sha256": "8ae9c539f5d7caa1860fbb03f5ad76657a269695a607af77cdd362440ab61bb5",
+      "bytes": 6875
+    },
+    {
+      "path": "scripts/adapters/dnd5e-visibility.js",
+      "sha256": "e419f81c4a8594037e9241287ef45a41fa8f439aad681664a7a1e9a10f6a437c",
+      "bytes": 2187
+    },
+    {
+      "path": "scripts/adapters/dnd5e.js",
+      "sha256": "2252a6ec8c7b842af7eaa3fedbeda13b7a71405557b6c6ab60e128d1c816be81",
+      "bytes": 17788
+    },
+    {
+      "path": "scripts/adapters/registry.js",
+      "sha256": "aad869a34d301a28e06f7f01c71e5f7917fae58ff75311e9470f30a25a5a4e94",
+      "bytes": 492
+    },
+    {
+      "path": "scripts/core/actor-quick-access.js",
+      "sha256": "e05cfbc5671cdff8de8aa769d2c0e423267a4012689dc69de3bc29ed99e94d17",
+      "bytes": 23565
+    },
+    {
+      "path": "scripts/core/button-colors.js",
+      "sha256": "d36a19d6ea4da7131b8eb94fa776fcc7c55c6753ca9a575c87ebedef1b5db797",
+      "bytes": 9327
+    },
+    {
+      "path": "scripts/core/check-hotbar.js",
+      "sha256": "291cf1066efaf99f0319e34407dbf1152a1a0ae5aa12e523b218e9a1f202a25c",
+      "bytes": 900
+    },
+    {
+      "path": "scripts/core/combat-profile.js",
+      "sha256": "bb447745cd78524087cd898625b1c0ee346288425bf92549d09b08e4e36101af",
+      "bytes": 1871
+    },
+    {
+      "path": "scripts/core/compatibility.js",
+      "sha256": "4fc41e6d6ab0ce700ddfee8152d50147ae77dd76e72335ffd7058b7906d14361",
+      "bytes": 938
+    },
+    {
+      "path": "scripts/core/custom-hotbar.js",
+      "sha256": "2ba59923733ebaf421653d48e8e8b47f3f6009a19bc7623fe411842a6990d2d0",
+      "bytes": 83069
+    },
+    {
+      "path": "scripts/core/debug.js",
+      "sha256": "43ad1310a2b9ff14c0030845f1b800dddd0a5e20ce1744c9a4f4b7b5aa0e4bbb",
+      "bytes": 466
+    },
+    {
+      "path": "scripts/core/docking.js",
+      "sha256": "afe8e3bbab08838926c780069f8c2ff92ca305a756c761783c98fa9a72676cb8",
+      "bytes": 4528
+    },
+    {
+      "path": "scripts/core/document-context.js",
+      "sha256": "9e7dc7ef2c259361308a94ca6f604411542bbacfd264eff216dcd9a9dc7b752d",
+      "bytes": 615
+    },
+    {
+      "path": "scripts/core/effect-tooltip.js",
+      "sha256": "2c506e563fad992c04b12c72f1c0f9bacff16d8fa3d6ee02f9583aa75e607b82",
+      "bytes": 7015
+    },
+    {
+      "path": "scripts/core/hotbar-maintenance.js",
+      "sha256": "cd6026e88a12c60ebc9f00e2cdec0c9cce4e3d4f10f2cd3c3e392778caf22813",
+      "bytes": 10955
+    },
+    {
+      "path": "scripts/core/hud-app.js",
+      "sha256": "20c00dd334b48ec02be5234dfc24b7cba04788364760894a5dcd00366d814de2",
+      "bytes": 75040
+    },
+    {
+      "path": "scripts/core/item-preview.js",
+      "sha256": "2940fb5417ebdba8ef012508577d7e5dbbd49a92e71bb326e317c83f50dadc07",
+      "bytes": 12908
+    },
+    {
+      "path": "scripts/core/macro-hotbar.js",
+      "sha256": "b1c853646ad15cce34b9d162d33f8be47bbfd1d8bb1bf62c942d0c611476bb92",
+      "bytes": 2403
+    },
+    {
+      "path": "scripts/core/panel-placement.js",
+      "sha256": "d5d5e43c476220a12bef6e184d092fe2b5c464b2b863743149782ca374f4f421",
+      "bytes": 1977
+    },
+    {
+      "path": "scripts/core/position-control.js",
+      "sha256": "a1f35147cbd3fc8ab536a2b24b3a03126e792729b9be507eaf20f3a41f2ff288",
+      "bytes": 1314
+    },
+    {
+      "path": "scripts/core/quick-access.js",
+      "sha256": "2688ce07fe6feeada139c5f63ee2769db8b68b8e2f906f42a9058bf6e6b3407f",
+      "bytes": 1046
+    },
+    {
+      "path": "scripts/core/scale-popover.js",
+      "sha256": "18e522828d0f9695420373bf015d3e1ffeba823549c0a2c7b8fbe89e062bd6b6",
+      "bytes": 4795
+    },
+    {
+      "path": "scripts/core/settings-app.js",
+      "sha256": "b5bff74f9a7443be40f940f824a419568e59517e1cd56c59152819ced15d9dcc",
+      "bytes": 18634
+    },
+    {
+      "path": "scripts/core/settings.js",
+      "sha256": "3a6a498e026b8532f0057b128e974b3984bbf48e4aeeca66eb5b6e8635c86d1e",
+      "bytes": 13632
+    },
+    {
+      "path": "scripts/core/shared-macro-library.js",
+      "sha256": "17c4e134bbb530d879377cc8dbf8dc00ab6c574f82651d7de9a55b5bc93e8b05",
+      "bytes": 15079
+    },
+    {
+      "path": "scripts/main.js",
+      "sha256": "d5c7ce5bd539153d51483f52a74b09a40ac1a27da96d5a710ec308d34ca443f5",
+      "bytes": 6220
+    },
+    {
+      "path": "scripts/themes/registry.js",
+      "sha256": "f8ba3e33b76be55b23cdd768be91c209bb7a33f002a2372f2bf001bde440b9f7",
+      "bytes": 1778
+    },
+    {
+      "path": "styles/hud.css",
+      "sha256": "d1934e10b76f8499be13bad864430cd4be590429fa5e25e674496fe4a61d48db",
+      "bytes": 117976
+    },
+    {
+      "path": "templates/effect-tooltip.hbs",
+      "sha256": "b4db1367c650235dccc68654679b587fc2569571c29b9279a91126586f562fb6",
+      "bytes": 715
+    },
+    {
+      "path": "templates/hud.hbs",
+      "sha256": "b72b41c437b50ff28923a244d68366fed99ac6512f528d27e99804c366e59c8b",
+      "bytes": 19403
+    },
+    {
+      "path": "templates/settings.hbs",
+      "sha256": "9085c217574066edb21a48347d14ed1e2866304f37c67f3ffd085484ea4a7aed",
+      "bytes": 16453
+    },
+    {
+      "path": "tests/fixtures/v13-settings.json",
+      "sha256": "de81979eb4783520f7bad22d4820e59178cc540a238e111abb29bb91b94bcba5",
+      "bytes": 7037
+    },
+    {
+      "path": "tests/v14-compatibility.test.mjs",
+      "sha256": "0df8ed370d4f6d68911a9b041b5e307c199c28a6d796247b233f7db7e3cdc5c5",
+      "bytes": 24589
+    },
+    {
+      "path": "tools/build-inputs.json",
+      "sha256": "79c7899a507e3ca66424f49afb603bc82051519e121b2ef34d74404b13119f3b",
+      "bytes": 12621
+    },
+    {
+      "path": "tools/build.py",
+      "sha256": "32949d1c5ca0a77d75deb88737bda3c84e13f42981fdd21ff7c9f2d562992935",
+      "bytes": 6081
+    }
+  ],
+  "changed_baseline_files": [
+    "README.md",
+    "RELEASE_NOTES.md",
+    "ROADMAP.md",
+    "module.json",
+    "scripts/adapters/dnd5e-activity-preview.js",
+    "scripts/adapters/dnd5e-effects.js",
+    "scripts/adapters/dnd5e-hp.js",
+    "scripts/adapters/dnd5e-spells.js",
+    "scripts/adapters/dnd5e.js",
+    "scripts/core/actor-quick-access.js",
+    "scripts/core/combat-profile.js",
+    "scripts/core/compatibility.js",
+    "scripts/core/effect-tooltip.js",
+    "scripts/core/hud-app.js",
+    "scripts/core/settings.js",
+    "scripts/main.js",
+    "styles/hud.css",
+    "templates/hud.hbs"
+  ],
+  "live_not_tested": [
+    "Foundry 14.371 / D&D5e 6.1.1",
+    "GM/Player browser rendering",
+    "native Macro approvals",
+    "Midi/DAE/CPR integration"
+  ]
+}

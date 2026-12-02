@@ -1,0 +1,364 @@
+[
+  {
+    "module": "zft-action-hud",
+    "key": "enabled",
+    "scope": "client",
+    "type": "Boolean",
+    "default": true
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "sharedMacroFolderId",
+    "scope": "world",
+    "type": "String",
+    "default": ""
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "gmMacroFolderId",
+    "scope": "client",
+    "type": "String",
+    "default": ""
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "sharedMacroPosition",
+    "scope": "client",
+    "type": "Object",
+    "default": {
+      "x": null,
+      "y": null
+    }
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "gmMacroPosition",
+    "scope": "client",
+    "type": "Object",
+    "default": {
+      "x": null,
+      "y": null
+    }
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "worldTheme",
+    "scope": "world",
+    "type": "String",
+    "default": "zft-default"
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "allowThemeOverride",
+    "scope": "world",
+    "type": "Boolean",
+    "default": true
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "clientTheme",
+    "scope": "client",
+    "type": "String",
+    "default": "zft-default"
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "useAssignedCharacterFallback",
+    "scope": "client",
+    "type": "Boolean",
+    "default": true
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "showThemeTextures",
+    "scope": "client",
+    "type": "Boolean",
+    "default": true
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "hudPositionMode",
+    "scope": "client",
+    "type": "String",
+    "default": "docked"
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "hudPosition",
+    "scope": "client",
+    "type": "Object",
+    "default": {
+      "mode": "docked",
+      "x": null,
+      "y": null
+    }
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "hudFloatingLocked",
+    "scope": "client",
+    "type": "Boolean",
+    "default": false
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "lastFloatingPosition",
+    "scope": "client",
+    "type": "Object",
+    "default": {
+      "x": null,
+      "y": null
+    }
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "settingsWindowPosition",
+    "scope": "client",
+    "type": "Object",
+    "default": {
+      "x": null,
+      "y": null
+    }
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "hudCollapsed",
+    "scope": "client",
+    "type": "Boolean",
+    "default": false
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "favoritesCollapsed",
+    "scope": "client",
+    "type": "Boolean",
+    "default": true
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "favoritesByActor",
+    "scope": "client",
+    "type": "Object",
+    "default": {}
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "showCustomHotbar",
+    "scope": "client",
+    "type": "Boolean",
+    "default": true
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "showHotbarLabels",
+    "scope": "client",
+    "type": "Boolean",
+    "default": true
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "hotbarLocked",
+    "scope": "client",
+    "type": "Boolean",
+    "default": true
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "hotbarPositionLocked",
+    "scope": "client",
+    "type": "Boolean",
+    "default": true
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "hotbarRows",
+    "scope": "client",
+    "type": "Number",
+    "default": 2
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "hotbarColumns",
+    "scope": "client",
+    "type": "Number",
+    "default": 6
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "autoCombatProfile",
+    "scope": "client",
+    "type": "Boolean",
+    "default": true
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "hotbarCollapsed",
+    "scope": "client",
+    "type": "Boolean",
+    "default": false
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "hotbarUiScale",
+    "scope": "client",
+    "type": "Number",
+    "default": 1
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "hotbarDockMode",
+    "scope": "client",
+    "type": "String",
+    "default": "docked"
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "hotbarFloatingPosition",
+    "scope": "client",
+    "type": "Object",
+    "default": {
+      "x": null,
+      "y": null
+    }
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "categoryButtonColors",
+    "scope": "client",
+    "type": "Object",
+    "default": {}
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "recentByActor",
+    "scope": "client",
+    "type": "Object",
+    "default": {}
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "showRecentButton",
+    "scope": "client",
+    "type": "Boolean",
+    "default": true
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "showBrowserSearch",
+    "scope": "client",
+    "type": "Boolean",
+    "default": true
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "browserExpandedGroups",
+    "scope": "client",
+    "type": "Object",
+    "default": {}
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "showUnchargedItems",
+    "scope": "client",
+    "type": "Boolean",
+    "default": true
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "showUnequippedWeapons",
+    "scope": "client",
+    "type": "Boolean",
+    "default": false
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "showUnequippedEquipment",
+    "scope": "client",
+    "type": "Boolean",
+    "default": true
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "showUnequippedConsumables",
+    "scope": "client",
+    "type": "Boolean",
+    "default": true
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "showUnequippedTools",
+    "scope": "client",
+    "type": "Boolean",
+    "default": true
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "showUnequippedContainers",
+    "scope": "client",
+    "type": "Boolean",
+    "default": true
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "showActiveEffects",
+    "scope": "client",
+    "type": "Boolean",
+    "default": true
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "clientDebugLogging",
+    "scope": "client",
+    "type": "Boolean",
+    "default": false
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "gmDebugLogging",
+    "scope": "world",
+    "type": "Boolean",
+    "default": false
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "activeEffectsCollapsed",
+    "scope": "client",
+    "type": "Boolean",
+    "default": false
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "quickAccessTab",
+    "scope": "client",
+    "type": "String",
+    "default": "favorites"
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "hudBackgroundOpacity",
+    "scope": "client",
+    "type": "Number",
+    "default": 90
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "browserBackgroundOpacity",
+    "scope": "client",
+    "type": "Number",
+    "default": 90
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "categoryButtonSize",
+    "scope": "client",
+    "type": "String",
+    "default": "small"
+  },
+  {
+    "module": "zft-action-hud",
+    "key": "uiScale",
+    "scope": "client",
+    "type": "Number",
+    "default": 1
+  }
+]

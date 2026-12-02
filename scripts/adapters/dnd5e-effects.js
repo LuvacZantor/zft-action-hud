@@ -13,10 +13,68 @@ export function sourceItemId(origin) {
 }
 
 export function effectIsActive(effect) {
-  return Boolean(effect) && !effect.disabled && !effect.isSuppressed && !effect.suppressed;
+  return Boolean(effect) && !effect.disabled && !effect.isSuppressed && !effect.suppressed &&
+    !effect.isConcealed && effect.active !== false;
 }
 
+/** The strip is for conditions and temporary buffs/debuffs. Permanent passive
+ * bonuses remain active in the system and can still highlight their source. */
+export function effectBelongsInStrip(effect, statusDefinitions = []) {
+  if (!effect) return false;
+  if (effect.type === 'condition') return true;
+  const definitions = collectionValues(statusDefinitions);
+  if (collectionValues(effect.statuses).some(status => definitions.some(definition =>
+    definition.id === status && (definition.img || definition.icon) &&
+    (definition.img || definition.icon) !== 'icons/svg/aura.svg'))) return true;
+  // Prefer the prepared native classification, including system-specific
+  // temporary effects. Only use duration metadata when that getter is absent.
+  if (typeof effect.isTemporary === 'boolean') return effect.isTemporary;
+  const duration = effect.duration ?? {};
+  if (duration.expiry) return true;
+  return [duration.value, duration.seconds, duration.rounds, duration.turns]
+    .some(value => value != null && Number.isFinite(Number(value)) && Number(value) > 0);
+}
+
+const DURATION_UNITS = Object.freeze({
+  years: 'y', months: 'mo', days: 'd', hours: 'h', minutes: 'm', seconds: 's', rounds: 'r', turns: 't'
+});
+
+/** V14 remaining is measured in duration.units, not always seconds. Native
+ * labels also describe event-only expiry and are already localized. */
 export function describeDuration(effect) {
+  const duration = effect?.duration ?? {};
+  if (!Object.hasOwn(DURATION_UNITS, duration.units)) return legacyDescribeDuration(effect);
+  if (duration.expired === true) return 'Expired';
+  const label = typeof duration.label === 'string' ? duration.label.trim() : '';
+  if (label) return label;
+  const remaining = duration.remaining == null ? NaN : Number(duration.remaining);
+  if (Number.isFinite(remaining) && remaining > 0)
+    return `${Math.ceil(remaining)} ${duration.units} left`;
+  // Zero time alone does not mean expired: the configured event must occur.
+  if (duration.expiry) return 'Awaiting expiry event';
+  return '';
+}
+
+/** Compact V14 units without parsing localized labels. Do not convert months
+ * or years with guessed calendar lengths, or show a total as time remaining. */
+export function compactEffectDuration(effect) {
+  const duration = effect?.duration ?? {};
+  if (!Object.hasOwn(DURATION_UNITS, duration.units)) return legacyCompactEffectDuration(effect);
+  const remaining = duration.remaining == null ? NaN : Number(duration.remaining);
+  if (duration.expired === true || !Number.isFinite(remaining) || remaining <= 0) return '';
+  if (duration.units === 'seconds') {
+    const days = globalThis.game?.time?.calendar?.days;
+    const minute = Number(days?.secondsPerMinute) || 60;
+    const hour = minute * (Number(days?.minutesPerHour) || 60);
+    const day = hour * (Number(days?.hoursPerDay) || 24);
+    if (remaining >= day) return `${Math.ceil(remaining / day)}d`;
+    if (remaining >= hour) return `${Math.ceil(remaining / hour)}h`;
+    if (remaining >= minute) return `${Math.ceil(remaining / minute)}m`;
+  }
+  return `${Math.ceil(remaining)}${DURATION_UNITS[duration.units]}`;
+}
+
+function legacyDescribeDuration(effect) {
   const duration = effect?.duration ?? {};
   const remaining = duration.remaining;
   const type = duration.type;
@@ -63,7 +121,7 @@ export function describeDuration(effect) {
  * configured TOTAL duration as time left when Foundry has no remaining value.
  * Calendar lengths come from Foundry where supplied, not from hardcoded days.
  */
-export function compactEffectDuration(effect) {
+function legacyCompactEffectDuration(effect) {
   const duration = effect?.duration ?? {};
   if (duration.remaining !== null && duration.remaining !== undefined &&
       Number.isFinite(Number(duration.remaining)) && Number(duration.remaining) <= 0) return '';
@@ -97,18 +155,33 @@ function plainText(html) {
 
 export function getActiveEffects(actor, statusDefinitions = []) {
   if (!actor) return { effects: [], activeItemIds: new Set() };
-  const effects = collectionValues(actor.effects);
+  // Include native applicable Item effects for display, without treating their
+  // source definitions as removable Actor instances. Direct Actor IDs remain stable.
+  const effects = [...collectionValues(actor.effects)];
+  const known = new Set(effects.map(effect => effect.uuid ?? effect));
+  if (typeof actor.allApplicableEffects === 'function') {
+    for (const effect of actor.allApplicableEffects()) {
+      const key = effect.uuid ?? effect;
+      if (!known.has(key)) { effects.push(effect); known.add(key); }
+    }
+  }
   const definitions = collectionValues(statusDefinitions);
   const items = [];
   const seenStatuses = new Set();
   const activeItems = new Set();
   for (const effect of effects) {
-    if (!effectIsActive(effect)) continue;
     const id = effect.id ?? effect._id;
     const statuses = collectionValues(effect.statuses);
+    // A concealed/suppressed effect must not reappear as a generic status tile.
     for (const status of statuses) seenStatuses.add(status);
-    const sourceId = sourceItemId(effect.origin);
-    if (sourceId && actor.items?.get?.(sourceId)) activeItems.add(sourceId);
+    if (!effectIsActive(effect)) continue;
+    const origin = effect.system?.origin?.item ?? effect.system?.origin?.activity ?? effect.origin;
+    const originId = sourceItemId(origin);
+    const sourceId = typeof origin === 'string' && origin.startsWith(`${actor.uuid}.Item.`)
+      && actor.items?.get?.(originId) ? originId
+      : !origin && effect.item?.actor?.uuid === actor.uuid ? effect.item.id : null;
+    if (sourceId) activeItems.add(sourceId);
+    if (!effectBelongsInStrip(effect, definitions)) continue;
     const name = effect.name || effect.label || statuses[0] || 'Active effect';
     const duration = describeDuration(effect);
     const sourceItem = sourceId ? actor.items?.get?.(sourceId) : null;
@@ -116,8 +189,12 @@ export function getActiveEffects(actor, statusDefinitions = []) {
     const description = plainText(descriptionHtml);
     const sourceName = String(sourceItem?.name || effect.sourceName || '').trim();
     const tooltip = [name, duration, description].filter(Boolean).join(' • ');
+    const direct = actor.effects?.get ? actor.effects.get(id) === effect
+      : collectionValues(actor.effects).includes(effect);
     items.push({
-      id: `effect:${id ?? items.length}`, name, img: effect.img || effect.icon || 'icons/svg/aura.svg',
+      id: direct ? `effect:${id}` : `effect-source:${effect.uuid ?? id ?? items.length}`,
+      canRemove: direct, document: effect, rollData: effect.getRollData?.() ?? actor.getRollData?.() ?? {},
+      name, img: effect.img || effect.icon || 'icons/svg/aura.svg',
       duration, durationShort: compactEffectDuration(effect),
       durationLabel: duration || (effect.isTemporary ? 'Unlimited' : 'Ongoing'),
       description, descriptionHtml, sourceName, tooltip, sourceItemId: sourceId
@@ -134,7 +211,7 @@ export function getActiveEffects(actor, statusDefinitions = []) {
     if (!definition || !img || img === 'icons/svg/aura.svg') continue;
     const name = definition.name || definition.label || status;
     const descriptionHtml = typeof definition.description === 'string' ? definition.description : String(definition.description?.value ?? '');
-    items.push({ id: `status:${status}`, name, img, duration: '', durationShort: '', durationLabel: 'Until removed',
+    items.push({ id: `status:${status}`, canRemove: true, name, img, duration: '', durationShort: '', durationLabel: 'Until removed',
       description: plainText(descriptionHtml), descriptionHtml, sourceName: '', tooltip: name, sourceItemId: null });
   }
   return { effects: items, activeItemIds: activeItems };

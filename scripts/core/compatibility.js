@@ -1,5 +1,5 @@
 // Keep Foundry version-specific access and eventual D&D5e API differences here.
-// V13 is the live test target. No V14 compatibility claim until separately tested.
+// V14 development target; live acceptance is tracked separately from local checks.
 export function getActiveActor() {
   const controlled = canvas?.tokens?.controlled ?? [];
   if (controlled.length > 1) return null;

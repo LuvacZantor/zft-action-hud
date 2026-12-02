@@ -30,7 +30,7 @@ export function actionReference(actor, id, adapter) {
   if (typeof id !== 'string' || !id) return null;
   const item = actor?.items?.get?.(id);
   // Native action IDs and synthetic cast/activity IDs are both supported.
-  const preview = adapter?.getItemPreview?.(actor, id);
+  const preview = adapter?.getActionIdentity?.(actor, id) ?? adapter?.getItemPreview?.(actor, id);
   if (!item && !preview) return null;
   return {
     id,
@@ -50,7 +50,7 @@ export function resolveActionReference(actor, ref, adapter) {
   const image = String(ref.img ?? '').trim();
   const id = typeof ref.id === 'string' ? ref.id : '';
   if (id && adapter?.hasAction?.(actor, id)) {
-    const preview = adapter?.getItemPreview?.(actor, id);
+    const preview = adapter?.getActionIdentity?.(actor, id) ?? adapter?.getItemPreview?.(actor, id);
     const item = actor.items?.get?.(id);
     if ((!name || name === (preview?.name ?? item?.name)) &&
         (!ref.type || ref.type === item?.type)) {
