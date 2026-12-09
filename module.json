@@ -2,7 +2,7 @@
   "id": "zft-action-hud",
   "title": "ZFT Action HUD",
   "description": "V14 development build of the D&D5e action HUD with native action menus, configurable character hotbar, macro libraries, resource displays, and themes. Live acceptance pending.",
-  "version": "14.0.0-dev.2",
+  "version": "14.0.0-dev.3",
   "authors": [
     {
       "name": "Luvac Zantor"

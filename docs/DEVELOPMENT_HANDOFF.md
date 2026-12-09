@@ -1,31 +1,17 @@
-# ZFT Action HUD V14 development handoff
+# ZFT Action HUD V14 dev.3 handoff
 
-Checkpoint: December 2, 2026 (America/New_York). Root README owns module branch routing. Active branch: `develop-v14`; version `14.0.0-dev.2`. Owner authorized this development commit and the corresponding migration-list update. This is not a stable release or production qualification.
+Date: 2026-12-09, America/New_York. Active local candidate: 14.0.0-dev.3. Intended source branch: develop-v14. No remote write, installation, promotion, release or production change.
 
-## Source and artifact
+Current branch HEAD was verified as e8a08ba7ce76a36d1145703bfbf39582142a8b0b, 14.0.0-dev.2. All 60 repository paths were acquired at that immutable commit using the connected GitHub tools with Git-blob checks. All six WebP assets were acquired as exact bytes. The older original V13 0.1.1 preservation baseline at 853ef7ae845295738c95c2a5d2f3635c54a7b551 is still recorded in tools/build-inputs.json.
 
-- Base commit: `853ef7ae845295738c95c2a5d2f3635c54a7b551`, stable V13 0.1.1. Preserve `main` and historical V13 releases.
-- Delivered manual-install archive: `zft-action-hud-v14.0.0-dev.2.zip`, 2,391,487 bytes, 58 files.
-- Archive SHA-256: `1eef0126bc97b83a5fec9f2698ae1f36b4dec23dd39f6c28bb6d2d02e1d0e53a`.
-- All runtime code, manifest, templates, stylesheet, settings definitions and six texture assets in this checkpoint match that delivered archive byte-for-byte. Post-delivery changes only refresh README/roadmap/release/build-note checkpoint wording and add this handoff and the frozen validation report.
-- The original archive is retained as delivered. This source checkpoint adds documentation, so a fresh archive containing all checkpoint documentation is not claimed to have the original archive hash. No replacement ZIP was generated under the same dev number.
-- See [frozen build report](validation/14.0.0-dev.2-build-report.json) for all 58 packaged source hashes, 49 test results and build provenance. Build-time statements in that report and historical notes predate this source commit.
+The dev.2 adapter excluded untimed informational reminders. The only functional runtime change is an explicit owned Critical Fumbles reminder classification in scripts/adapters/dnd5e-effects.js. All existing active/concealed/suppressed and ownership/removal logic remains unchanged. Source Actor, recipient and effect IDs are not rewritten. Both critical and fumble reminders, including existing instances, are supported without assigning fake mechanics or durations.
 
-## Implemented
+Version fields, current documentation, tests, the CSS version comment and build metadata/recipe are updated to 14.0.0-dev.3. The original dev.2 build notes and handoff are preserved under docs/history. Frozen reports, other runtime source, templates, theme geometry, settings, profiles, flag namespaces and six textures remain unchanged.
 
-V14 native duration units and expiry labels; concealment/suppression/hidden-action handling; stable saved references while actions are temporarily hidden; safe read-only native Item effects; full Actor UUID matching; accurate native HP side-effect wording. Native Item/Activity/check/Macro execution and resource ownership remain authoritative.
+The local suite has 61 passing tests, up from 49. Additional cases cover target, roller and ally reminders, fumbles, suppression/concealment/disabled states, flag/name false positives, synthetic Actor UUID refresh, confirmation/cancellation and recipient-only removal. The build validates JSON, JS syntax, imports, templates/assets, protected settings/CSS/asset bytes, archive CRC and extracted-source tests. The external paired delivery report records final ZIP hashes and file inventories.
 
-Dev.2 narrows the icon row to applied conditions and temporary buffs/debuffs. Untimed conditions remain visible; permanent passive bonuses continue applying but no longer occupy the row. Active Item highlights still include those bonuses. The heading derives its V14 generation and exact version tooltip from runtime VERSION.
+Target: Core 14.371 / D&D5e 6.1.1 / Node 24.22.3. Evidence is locally-validated. Actual Foundry GM/player, native automation and rendered UI acceptance remain pending. No new runtime dependency, world/client setting, data schema or storage mechanism.
 
-## Evidence and next action
+The accompanying Critical Fumbles 14.0.0-dev.2 adds an independent Sidebar Tab / Within Chat client setting and a compact Crits provider. The HUD fix is independent: it can display correctly flagged reminders created by earlier Critical Fumbles builds. Existing Combat Log and Raised Hands builds do not require modification for that provider.
 
-- Local validation PASS: 49 regression tests against clean extracted ZIP, 36 JS/module syntax checks, 81 relative imports, JSON/manifest/version/archive integrity and baseline preservation.
-- Owner screenshot showed dev.1 HUD rendering on Merrick and identified passive-effect crowding plus stale V13 text. Dev.2 addresses both; its live retest has not been explicitly reported in this conversation.
-- Next: owner retest of dev.2 effects row, untimed condition, timed buff, passive bonus still applying, and V14 heading. Broader GM/player/native-automation acceptance remains pending.
-- Target: Foundry 14.371 / D&D5e 6.1.1. No manifest `verified` value is claimed. No live server operation or world migration was performed.
-
-## Preservation
-
-Retain module ID, all 49 setting keys/scopes/defaults, schema-2 profiles, Favorites, Recent, exact Cast references, macro/check shortcuts, hidden slots, colors, divider labels, themes, textures and public `window.ZFTActionHud` API. CSS geometry retains stable 0.1.1's player-click fix. Source effects must not be deleted to hide their icons. No new data migration.
-
-Continue with a new `-dev.N` for future runtime changes. Do not overwrite the delivered dev.2 archive, promote `main`, tag or publish without separate task-specific authorization. Migration evidence and the resulting source commit link are recorded in `LuvacZantor/zri-infrastructure/main/projects/foundry-v14-migration/`.
+Next: install both complete development ZIPs only in the V14 lab and test existing/new critical and fumble reminders on the selected recipient's HUD; then test the four-view Chat row and all retained history/permission controls. Main/V13 remains untouched. Any later GitHub checkpoint requires fresh explicit repo/branch/path approval.

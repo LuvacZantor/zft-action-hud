@@ -21,6 +21,11 @@ export function effectIsActive(effect) {
  * bonuses remain active in the system and can still highlight their source. */
 export function effectBelongsInStrip(effect, statusDefinitions = []) {
   if (!effect) return false;
+  // Informational Critical Fumbles reminders intentionally have no duration
+  // or status mechanic. Their owned flags identify them without exposing all
+  // permanent passive effects or changing the underlying Actor/effect data.
+  const reminder = effect.flags?.['zft-critical-fumbles'];
+  if (reminder?.managed === true && reminder.reminderEffect === true) return true;
   if (effect.type === 'condition') return true;
   const definitions = collectionValues(statusDefinitions);
   if (collectionValues(effect.statuses).some(status => definitions.some(definition =>

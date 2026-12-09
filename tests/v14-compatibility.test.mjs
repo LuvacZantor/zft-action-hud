@@ -298,7 +298,7 @@ test('complete baseline, protected source, theme assets and CSS geometry are pre
   const cssBody = fs.readFileSync(path.join(root, 'styles/hud.css'), 'utf8').split('\n').slice(1).join('\n');
   assert.equal(createHash('sha256').update(cssBody).digest('hex'), buildInputs.cssBodySha256);
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'module.json')));
-  assert.equal(manifest.version, VERSION); assert.equal(VERSION, '14.0.0-dev.2');
+  assert.equal(manifest.version, VERSION); assert.equal(VERSION, '14.0.0-dev.3');
   assert.equal(manifest.compatibility.verified, undefined);
   assert.equal(manifest.relationships.systems[0].compatibility.verified, undefined);
 });
@@ -357,8 +357,54 @@ test('HUD heading gets the current generation and version from runtime context',
   const hud = { _migrateFavorites: async () => {}, _favoriteIds: () => [], _recentIds: () => [],
     _macroLibraries: { configured: () => false }, _activeCategory: null };
   const context = await ZFTActionHud.prototype._prepareContext.call(hud, {});
-  assert.equal(context.foundryGeneration, '14'); assert.equal(context.moduleVersion, '14.0.0-dev.2');
+  assert.equal(context.foundryGeneration, '14'); assert.equal(context.moduleVersion, '14.0.0-dev.3');
   const template = fs.readFileSync(path.join(root, 'templates/hud.hbs'), 'utf8');
   assert.ok(template.includes('DEVELOPMENT · V{{foundryGeneration}}'));
   assert.ok(!template.includes('DEVELOPMENT · V13'));
+});
+
+for (const [outcome, recipient] of [['critical','target'], ['critical','roller'], ['critical','ally'], ['fumble','roller']]) {
+  test(`untimed ${outcome} reminder is displayed on its ${recipient} recipient without changing data`, () => {
+    const a = actor({uuid:`Scene.lab.Token.${recipient}.Actor.pc`});
+    const e = effect(a, 'reminder', {isTemporary:false,duration:{},changes:[],transfer:false,
+      flags:{'zft-critical-fumbles':{managed:true,reminderEffect:true,outcome,effectTarget:recipient}}});
+    a.effects.set(e.id,e); const before=JSON.stringify(e, (key,value)=>['parent','actor'].includes(key)?undefined:value);
+    const result=getActiveEffects(a);
+    assert.equal(result.effects.length,1);assert.equal(result.effects[0].id,'effect:reminder');
+    assert.equal(result.effects[0].canRemove,true);assert.equal(result.effects[0].durationShort,'');
+    assert.equal(JSON.stringify(e, (key,value)=>['parent','actor'].includes(key)?undefined:value),before);
+  });
+}
+for (const state of [{disabled:true},{isSuppressed:true},{isConcealed:true},{active:false}]) {
+  test(`owned reminder flags do not bypass ${Object.keys(state)[0]}`,()=>{
+    const a=actor();const e=effect(a,'reminder',{isTemporary:false,flags:{'zft-critical-fumbles':{managed:true,reminderEffect:true}},...state});
+    a.effects.set(e.id,e);assert.deepEqual(getActiveEffects(a).effects,[]);
+  });
+}
+test('reminder names or partial/foreign flags cannot expose unrelated passive effects',()=>{
+  for(const flags of [{},{'other-module':{managed:true,reminderEffect:true}},{'zft-critical-fumbles':{reminderEffect:true}},{'zft-critical-fumbles':{managed:true,reminderEffect:1}}]) {
+    assert.equal(effectBelongsInStrip({name:'Critical: Opening',isTemporary:false,flags,duration:{}}),false);
+  }
+});
+test('reminder refresh follows recipient synthetic Actor UUID rather than its source or base ID',()=>{
+  const source=actor({uuid:'Actor.roller'}),target=actor({uuid:'Scene.s.Token.target.Actor.pc'}),other=actor({uuid:'Scene.s.Token.other.Actor.pc'});
+  const e=effect(target,'reminder',{isTemporary:false,flags:{'zft-critical-fumbles':{managed:true,reminderEffect:true,sourceActorUuid:source.uuid}}});
+  assert.equal(effectAffectsActor(e,target),true);assert.equal(effectAffectsActor(e,source),false);assert.equal(effectAffectsActor(e,other),false);
+});
+test('reminder removal deletes only the displayed recipient instance, with native confirmation',async()=>{
+  const a=actor(),other=actor({uuid:'Actor.other'});let deleted=0;
+  const flags={'zft-critical-fumbles':{managed:true,reminderEffect:true}};
+  const e=effect(a,'reminder',{isTemporary:false,flags,delete:async()=>{deleted++;a.effects.delete('reminder');}});
+  a.effects.set(e.id,e);other.effects.set('reminder',effect(other,'reminder',{isTemporary:false,flags}));
+  const hud={_actor:a,refresh:async()=>{}};
+  foundry.applications.api.DialogV2.confirm=async()=>false;
+  assert.equal(await ZFTActionHud.prototype._removeEffect.call(hud,'effect:reminder'),false);assert.equal(deleted,0);
+  foundry.applications.api.DialogV2.confirm=async()=>true;
+  assert.equal(await ZFTActionHud.prototype._removeEffect.call(hud,'effect:reminder'),true);
+  assert.equal(deleted,1);assert.equal(other.effects.size,1);
+});
+test('an unowned recipient reminder remains protected against HUD removal',async()=>{
+  const a=actor({isOwner:false});let deleted=0;
+  const e=effect(a,'reminder',{isTemporary:false,flags:{'zft-critical-fumbles':{managed:true,reminderEffect:true}},delete:async()=>deleted++});
+  a.effects.set(e.id,e);assert.equal(await ZFTActionHud.prototype._removeEffect.call({_actor:a},'effect:reminder'),false);assert.equal(deleted,0);
 });

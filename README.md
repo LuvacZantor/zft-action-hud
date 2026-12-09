@@ -1,3 +1,16 @@
+# ZFT Action HUD v14.0.0-dev.3
+
+Current development source: `develop-v14`. See the [December 9 repository checkpoint](docs/validation/checkpoint-2026-12-09.md) for delivered artifact provenance, remaining tests and resume instructions. Build-time remote-state statements below describe the original delivery, before this source checkpoint.
+
+Local V14 candidate based on develop-v14 e8a08ba7ce76a36d1145703bfbf39582142a8b0b. Target Core 14.371 / D&D5e 6.1.1. Live acceptance pending; no new GitHub write or stable release.
+
+- Corrects missing Critical Fumbles reminder icons, including existing untimed critical and fumble reminders on target/roller/ally recipients.
+- Recognizes owned reminder flags while retaining native disabled/suppressed/concealed rules, permanent-passive filtering and ownership/confirmation for removal.
+- No changes to Actor effects, durations, mechanics, settings, profiles, themes or runtime dependencies.
+- All 61 local tests pass. See [current build notes](docs/BUILD-NOTES.md) and [handoff](docs/DEVELOPMENT_HANDOFF.md).
+
+## Historical dev.2 checkpoint
+
 # ZFT Action HUD v14.0.0-dev.2
 
 Development checkpoint on `develop-v14`, approved December 2, 2026. Target: Foundry 14.371 / D&D5e 6.1.1. Locally validated; broader live acceptance pending. This README owns current branch routing. See [development handoff](docs/DEVELOPMENT_HANDOFF.md) for exact artifact provenance and preservation requirements.

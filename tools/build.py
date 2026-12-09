@@ -99,6 +99,7 @@ def main():
         'module': identity, 'version': version, 'base_repository': INPUTS['repository'],
         'base_branch': INPUTS['branch'], 'base_commit': INPUTS['commit'],
         'previous_build': INPUTS.get('previous_build'),
+        'source_checkpoint': INPUTS.get('source_checkpoint'),
         'remote_source_contains_changes': False, 'channel': 'manual-extraction',
         'evidence': 'locally-validated; live Foundry acceptance pending',
         'files': len(paths), 'javascript_syntax_checks': syntax, 'relative_imports': imports,
