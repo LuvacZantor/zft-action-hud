@@ -127,9 +127,9 @@
       <div class="zft-hud-popup-header">
         <span><i class="{{icon}}"></i> {{label}}</span>
         <span class="zft-hud-popup-count">{{count}} {{#if isChecks}}checks{{else}}items{{/if}}</span>
-        {{#if groups.length}}
-        <button type="button" class="zft-hud-group-toggle-all" data-hud-expand="all" title="Expand all groups" aria-label="Expand all {{label}} groups"><i class="fa-solid fa-angles-down" aria-hidden="true"></i></button>
-        <button type="button" class="zft-hud-group-toggle-all" data-hud-expand="none" title="Collapse all groups" aria-label="Collapse all {{label}} groups"><i class="fa-solid fa-angles-up" aria-hidden="true"></i></button>
+        {{#if showGroupControls}}
+        <button type="button" class="zft-hud-group-toggle-all" data-hud-expand="all" title="Expand all groups" aria-label="Expand all {{label}} groups" {{#unless groups.length}}disabled{{/unless}}><i class="fa-solid fa-angles-down" aria-hidden="true"></i> Expand All</button>
+        <button type="button" class="zft-hud-group-toggle-all" data-hud-expand="none" title="Collapse all groups" aria-label="Collapse all {{label}} groups" {{#unless groups.length}}disabled{{/unless}}><i class="fa-solid fa-angles-up" aria-hidden="true"></i> Collapse All</button>
         {{/if}}
         <button type="button" class="zft-hud-close-browser" data-hud-control="close-browser" title="Close action browser" aria-label="Close action browser"><i class="fa-solid fa-xmark"></i></button>
       </div>
@@ -149,8 +149,24 @@
         {{#if equippedFilter}}
         <label class="zft-hud-filter-check" title="Filter only this category; does not change the Actor inventory"><input type="checkbox" data-hud-filter-setting="{{equippedFilter.setting}}" {{#if equippedFilter.checked}}checked{{/if}} /> <span>Show Unequipped</span></label>
         {{/if}}
+        {{#if unpreparedFilter}}
+        <label class="zft-hud-filter-check" title="Include unprepared spells. Edit Preparation keeps this checked while editing."><input type="checkbox" data-hud-filter-setting="{{unpreparedFilter.setting}}" {{#if unpreparedFilter.checked}}checked{{/if}} {{#if unpreparedFilter.locked}}disabled{{/if}} /> <span>Show Unprepared</span></label>
+        {{/if}}
+        {{#if preparationEdit}}
+        <label class="zft-hud-filter-check" title="Enable preparation editing; automatically shows unprepared spells"><input type="checkbox" data-hud-edit-preparation {{#if preparationEdit.checked}}checked{{/if}} {{#if preparationEdit.disabled}}disabled{{/if}} /> <span>Edit Preparation</span></label>
+        {{/if}}
         <label class="zft-hud-filter-check" title="Show or hide the action browser search field"><input type="checkbox" data-hud-show-search {{#if showBrowserSearch}}checked{{/if}} /> <span>Show Search</span></label>
       </div>
+      {{#if spellBrowser}}
+      {{#if preparationSummary.length}}
+      <div class="zft-hud-preparation-summary" aria-label="Prepared spells by class">
+        <span class="zft-hud-preparation-title"><i class="fa-solid fa-sun" aria-hidden="true"></i> Prepared Spells</span>
+        {{#each preparationSummary}}
+        <span class="zft-hud-resource {{#if overLimit}}is-over-limit{{/if}}" title="{{title}}" aria-label="{{title}}"><span class="zft-hud-resource-name">{{label}}</span><strong class="zft-hud-resource-value">{{display}}</strong></span>
+        {{/each}}
+      </div>
+      {{/if}}
+      {{/if}}
       {{#if showBrowserSearch}}
       <label class="zft-hud-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" data-hud-search placeholder="Search {{label}}…" aria-label="Search {{label}}" autocomplete="off" /></label>
       {{/if}}
@@ -175,8 +191,9 @@
           {{#each items}}
             <div class="zft-hud-browser-item" data-hud-action-card="{{id}}" data-filter-name="{{name}}" data-category-drag-item="{{id}}" draggable="true" aria-label="Drag action to Favorites">
               <button type="button" class="zft-hud-group-item {{#if active}}is-effect-active{{/if}}" data-use-item="{{id}}" aria-label="Use {{name}}; right-click to inspect; hover to preview">
-                <img src="{{img}}" alt="" loading="lazy" /><span class="zft-hud-item-text"><span class="zft-hud-item-name">{{name}}{{#if active}} <i class="fa-solid fa-circle-check zft-hud-active-indicator" title="Associated effect is active" aria-label="Active effect"></i>{{/if}}</span>{{#if sourceLabel}}<small class="zft-hud-item-source">{{sourceLabel}}</small>{{/if}}{{#if hasResourceBadges}}<span class="zft-hud-item-resources" aria-label="Remaining resources">{{#each resourceBadges}}<span class="zft-hud-resource-line {{#if depleted}}is-depleted{{/if}}" title="{{detail}}" aria-label="{{detail}}"><span class="zft-hud-resource-label">{{label}}:</span><span class="zft-hud-resource-value">{{display}}</span></span>{{/each}}</span>{{/if}}{{#if toolCheck}}<span class="zft-hud-tool-meta" style="--zft-check-color:{{toolCheck.color}}" title="{{toolCheck.proficiency}}. {{toolCheck.hint}}"><i class="{{toolCheck.icon}}" aria-hidden="true"></i><b>{{toolCheck.ability}}</b><span>{{toolCheck.modifier}}</span><em>{{toolCheck.proficiency}}</em></span>{{/if}}</span>
+                <img src="{{img}}" alt="" loading="lazy" /><span class="zft-hud-item-text"><span class="zft-hud-item-name">{{name}}{{#if active}} <i class="fa-solid fa-circle-check zft-hud-active-indicator" title="Associated effect is active" aria-label="Active effect"></i>{{/if}}</span>{{#if sourceLabel}}{{#unless itemState.prepare}}<small class="zft-hud-item-source">{{sourceLabel}}</small>{{/unless}}{{/if}}{{#if hasResourceBadges}}<span class="zft-hud-item-resources" aria-label="Remaining resources">{{#each resourceBadges}}<span class="zft-hud-resource-line {{#if depleted}}is-depleted{{/if}}" title="{{detail}}" aria-label="{{detail}}"><span class="zft-hud-resource-label">{{label}}:</span><span class="zft-hud-resource-value">{{display}}</span></span>{{/each}}</span>{{/if}}{{#if toolCheck}}<span class="zft-hud-tool-meta" style="--zft-check-color:{{toolCheck.color}}" title="{{toolCheck.proficiency}}. {{toolCheck.hint}}"><i class="{{toolCheck.icon}}" aria-hidden="true"></i><b>{{toolCheck.ability}}</b><span>{{toolCheck.modifier}}</span><em>{{toolCheck.proficiency}}</em></span>{{/if}}</span>
               </button>
+              {{#if itemState.prepare}}<button type="button" class="zft-hud-item-state zft-hud-spell-prepare {{#if itemState.prepare.state}}is-active{{/if}} {{#if itemState.prepare.always}}is-always{{/if}}" data-hud-item-state="prepare" data-item-id="{{itemStateId}}" data-preparation-target="{{itemState.prepare.desired}}" data-preparation-status="{{itemState.prepare.label}}" title="{{itemState.prepare.title}}" aria-label="{{itemState.prepare.title}}: {{name}}" aria-pressed="{{itemState.prepare.state}}" {{#unless itemState.prepare.editable}}disabled{{/unless}}><i class="{{itemState.prepare.icon}}" aria-hidden="true"></i></button>{{/if}}
               {{#if itemState.equip}}<button type="button" class="zft-hud-item-state {{#if itemState.equip.state}}is-active{{/if}}" data-hud-item-state="equip" data-item-id="{{itemStateId}}" title="{{itemState.equip.title}}" aria-label="{{itemState.equip.title}}: {{name}}" aria-pressed="{{itemState.equip.state}}" {{#unless itemState.equip.editable}}disabled{{/unless}}><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></button>{{/if}}
               {{#if itemState.attune}}<button type="button" class="zft-hud-item-state {{#if itemState.attune.state}}is-active{{/if}}" data-hud-item-state="attune" data-item-id="{{itemStateId}}" title="{{itemState.attune.title}}" aria-label="{{itemState.attune.title}}: {{name}}" aria-pressed="{{itemState.attune.state}}" {{#unless itemState.attune.editable}}disabled{{/unless}}><i class="fa-solid fa-sun" aria-hidden="true"></i></button>{{/if}}
               <button type="button" class="zft-hud-pin-button {{#if favorite}}is-pinned{{/if}}" data-favorite-item="{{id}}" title="{{#if favorite}}Remove from Favorites{{else}}Add to Favorites{{/if}}" aria-label="{{#if favorite}}Remove {{name}} from Favorites{{else}}Add {{name}} to Favorites{{/if}}"><i class="{{#if favorite}}fa-solid{{else}}fa-regular{{/if}} fa-star"></i></button>
@@ -191,6 +208,7 @@
       <div class="zft-hud-popup-note"><i class="fa-solid fa-circle-info"></i> {{#if isChecks}}Click to roll using native D&D5e.{{else}}{{actionHelpText}}{{/if}}</div>
     </section>
     {{/each}}
+    <div class="zft-hud-browser-resize" data-hud-browser-resize role="separator" aria-orientation="horizontal" aria-label="Resize action browser height" tabindex="0" title="Drag to resize height; double-click to reset. Arrow keys resize, Home resets."><span aria-hidden="true"></span></div>
   </div>
 
 </div>

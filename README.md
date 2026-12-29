@@ -1,3 +1,15 @@
+# ZFT Action HUD v14.0.0-dev.4
+
+V14 development candidate on `develop-v14`, based on commit `722d26defd02cd687c35f26308a514f2d74371d7`. Target Foundry 14.371 / D&D5e 6.1.1–6.1.2. V13 0.2.0-dev.5 spell workflow accepted by owner on 2026-12-29; V14 live testing pending.
+
+- Show Unprepared visibility and independent, owner-only Edit Preparation mode; editing automatically enables and locks visibility.
+- Sheet-style prepared/unprepared/always-prepared indicators; only ordinary eligible spells can be edited. Native prepared class totals and spell slots.
+- Repeat clicks without moving the pointer resolve the latest native state. Compact labeled Expand All / Collapse All; vertical-only category browser sizing.
+- Retain V14 native hidden Item/Activity, synthetic Actor identity, Critical Fumbles reminders, conditions and temporary effect protections. Preserve existing settings, shortcuts, profiles and assets.
+- Manual-install ZIP. See [build notes](docs/BUILD-NOTES.md) and [handoff](docs/DEVELOPMENT_HANDOFF.md).
+
+## Historical dev.3 checkpoint
+
 # ZFT Action HUD v14.0.0-dev.3
 
 Current development source: `develop-v14`. See the [December 9 repository checkpoint](docs/validation/checkpoint-2026-12-09.md) for delivered artifact provenance, remaining tests and resume instructions. Build-time remote-state statements below describe the original delivery, before this source checkpoint.

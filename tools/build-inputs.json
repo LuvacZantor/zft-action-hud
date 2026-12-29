@@ -4,7 +4,7 @@
   "commit": "853ef7ae845295738c95c2a5d2f3635c54a7b551",
   "baseline_version": "0.1.1",
   "channel": "manual-extraction",
-  "version": "14.0.0-dev.3",
+  "version": "14.0.0-dev.4",
   "baselineFiles": [
     {
       "path": "LICENSE",
@@ -314,9 +314,11 @@
     "docs/BUILD-NOTES.md",
     "docs/DEVELOPMENT_HANDOFF.md",
     "module.json",
+    "package.json",
     "scripts/adapters/dnd5e-activity-preview.js",
     "scripts/adapters/dnd5e-effects.js",
     "scripts/adapters/dnd5e-hp.js",
+    "scripts/adapters/dnd5e-item-state.js",
     "scripts/adapters/dnd5e-spells.js",
     "scripts/adapters/dnd5e.js",
     "scripts/core/actor-quick-access.js",
@@ -324,14 +326,18 @@
     "scripts/core/compatibility.js",
     "scripts/core/effect-tooltip.js",
     "scripts/core/hud-app.js",
+    "scripts/core/panel-placement.js",
+    "scripts/core/settings-app.js",
     "scripts/core/settings.js",
     "scripts/main.js",
     "styles/hud.css",
     "templates/hud.hbs",
+    "templates/settings.hbs",
     "tests/v14-compatibility.test.mjs",
+    "tools/build-inputs.json",
     "tools/build.py"
   ],
-  "cssBodySha256": "fa18a3a499e328b5829b81df5cf11e4782fd86d4b18a501ecdbeb212b2478ba4",
+  "cssBodySha256": "7802417b95183fff53ca981981e1b9985059de0cf7797e138d62e527c151d528",
   "include": "All source, tests, docs, assets and license",
   "exclude": [
     ".git/**",
@@ -340,6 +346,358 @@
     "*.pyc",
     "*.artifact.json"
   ],
-  "previous_build": "14.0.0-dev.2",
-  "source_checkpoint": "e8a08ba7ce76a36d1145703bfbf39582142a8b0b"
+  "previous_build": "14.0.0-dev.3",
+  "source_checkpoint": "722d26defd02cd687c35f26308a514f2d74371d7",
+  "prePortCssBodySha256": "fa18a3a499e328b5829b81df5cf11e4782fd86d4b18a501ecdbeb212b2478ba4",
+  "portBaselineFiles": [
+    {
+      "path": "LICENSE",
+      "sha256": "b1e011e213bf927fda561cb53f79c6790c411393a1d3f7db027461af95ac45c6",
+      "bytes": 1069
+    },
+    {
+      "path": "README.md",
+      "sha256": "7207007f1e197633f01d19c4677a1ea82485545b907a08282541af17bf92eebd",
+      "bytes": 85880
+    },
+    {
+      "path": "RELEASE_NOTES.md",
+      "sha256": "459753aada2d8a17f4b15bc78e6c8c4afec712f2b4be62086130338b2cd64fcd",
+      "bytes": 4358
+    },
+    {
+      "path": "ROADMAP.md",
+      "sha256": "67669a8718b8f0e5e7db4ddc71c130b551468f0d35c8ece1bf805dae42ecac9f",
+      "bytes": 9348
+    },
+    {
+      "path": "assets/textures/README.md",
+      "sha256": "5c0115685caa09318b17f5b9228acfe3199991edd47e1f76897fab4aab0f17d0",
+      "bytes": 514
+    },
+    {
+      "path": "assets/textures/crimson_ember.webp",
+      "sha256": "f6e8b0a496c64acdd902691e226737d8b73af177a46c11dd17e93ec0514e1711",
+      "bytes": 342276
+    },
+    {
+      "path": "assets/textures/emerald_grove.webp",
+      "sha256": "c27f883b88db1ef5d6cc5aea2d6cdaadafca1d756633b79621b5c6dfda1762d0",
+      "bytes": 355980
+    },
+    {
+      "path": "assets/textures/gothic_arcane.webp",
+      "sha256": "28d04eff875260a8f3d8c3093377cdd0e22468ee3ea7db1b069ecb1ac7380663",
+      "bytes": 411278
+    },
+    {
+      "path": "assets/textures/midnight_steel.webp",
+      "sha256": "aac1ed076667b683b8368b67357c00cb6803e9fbc2291879df445b5262b072fa",
+      "bytes": 301496
+    },
+    {
+      "path": "assets/textures/royal_saphire.webp",
+      "sha256": "e27806bcab47b4ce7457df9045ba8084b1747bc03dbc73491f5b1662e5dd39ed",
+      "bytes": 445154
+    },
+    {
+      "path": "assets/textures/sunlit_parchment.webp",
+      "sha256": "efafa15db808fb6c4fcec78e8fdb87279a3d3c1737dc853a9c5ffcf1bb24658b",
+      "bytes": 333368
+    },
+    {
+      "path": "docs/BUILD-NOTES.md",
+      "sha256": "97f0e547ffce6f11d5cdcd5285dacfd5af680d229ca7df711d7690bdeea7eaaf",
+      "bytes": 3459
+    },
+    {
+      "path": "docs/DEVELOPMENT_HANDOFF.md",
+      "sha256": "317cb0efe84c4e2d9b717c8508579980fa6c2c558239899ca94332118fd3b37f",
+      "bytes": 2856
+    },
+    {
+      "path": "docs/history/BUILD-NOTES-14.0.0-dev.1.md",
+      "sha256": "f70ae3e84ece0622d2945d543fd6ddc12ba6244308f62a7da74348be8d3c7cca",
+      "bytes": 6078
+    },
+    {
+      "path": "docs/history/BUILD-NOTES-14.0.0-dev.2.md",
+      "sha256": "3c4f0b88fb2b7d116133c4655c28c0796f917fecbe005ee00d90696d9e4b1b68",
+      "bytes": 4297
+    },
+    {
+      "path": "docs/history/DEVELOPMENT_HANDOFF-14.0.0-dev.2.md",
+      "sha256": "f6cb23cd10e1187effa584b98113ef33dd9475e5435b31854ed33d27d7779c91",
+      "bytes": 3607
+    },
+    {
+      "path": "docs/validation/14.0.0-dev.2-build-report.json",
+      "sha256": "95a061f3d9a41813747f93f77426f947465b10bbcc94b335a34138e18d2df744",
+      "bytes": 21720
+    },
+    {
+      "path": "docs/validation/checkpoint-2026-12-09.md",
+      "sha256": "a2f7fc8071eae04f231f39f3fa7117dcdf2091c0bab6336b5671a32c29fae1b8",
+      "bytes": 3581
+    },
+    {
+      "path": "docs/validation/delivered-14.0.0-dev.3.json",
+      "sha256": "ad1adecc4839c358bde363a4a05e8186f4d1ddbc4e2263fee3c3eeb627331152",
+      "bytes": 24869
+    },
+    {
+      "path": "module.json",
+      "sha256": "80508331693b2c1d21d1b5c6aca5f4aad5e4a4499ea73644168f506ea3a31e82",
+      "bytes": 882
+    },
+    {
+      "path": "package.json",
+      "sha256": "b6d0575e4231028d279076506870cdca7581d2288e60d1da2f0536c986323e50",
+      "bytes": 217
+    },
+    {
+      "path": "scripts/adapters/dnd5e-activity-preview.js",
+      "sha256": "35bcdaeebcf067ee9abd61eb8c53507d1b0e540ad65f8f7c8d65b171946050da",
+      "bytes": 11088
+    },
+    {
+      "path": "scripts/adapters/dnd5e-checks.js",
+      "sha256": "00b1f6fc24d4618e223323d3e59a251ef1ed8e1eff0150f2040c0d05530b6517",
+      "bytes": 9909
+    },
+    {
+      "path": "scripts/adapters/dnd5e-effects.js",
+      "sha256": "5fa9cdbf00ee3e0662ddca43c2d504548d05509f4476348b39037ad17d69a67f",
+      "bytes": 12213
+    },
+    {
+      "path": "scripts/adapters/dnd5e-hp.js",
+      "sha256": "e7f259ad1a4179dc27662f88d48542b2ad7cc9560ce2de3495a6d8bc9c21870f",
+      "bytes": 2183
+    },
+    {
+      "path": "scripts/adapters/dnd5e-inspiration.js",
+      "sha256": "aec93c3aa1ebeee32cda7f9b76b65923dfaa16f4211dbbf8975d852b2393fa29",
+      "bytes": 921
+    },
+    {
+      "path": "scripts/adapters/dnd5e-item-state.js",
+      "sha256": "2711d7fc50ddcafe5920586ad654ba93579c40d44c1c59b78f2d8fc6734374b1",
+      "bytes": 1723
+    },
+    {
+      "path": "scripts/adapters/dnd5e-resource-indicators.js",
+      "sha256": "dc63c1b044f727c624199c73783431c5c70d7402bb312b14ee4bfdd0190d4d7c",
+      "bytes": 3396
+    },
+    {
+      "path": "scripts/adapters/dnd5e-spell-slots.js",
+      "sha256": "85f8875a20df48f4b034f437d990a5a8d6a1fd1ec92681bf37997fcfe36c0e4d",
+      "bytes": 2257
+    },
+    {
+      "path": "scripts/adapters/dnd5e-spells.js",
+      "sha256": "8ae9c539f5d7caa1860fbb03f5ad76657a269695a607af77cdd362440ab61bb5",
+      "bytes": 6875
+    },
+    {
+      "path": "scripts/adapters/dnd5e-visibility.js",
+      "sha256": "e419f81c4a8594037e9241287ef45a41fa8f439aad681664a7a1e9a10f6a437c",
+      "bytes": 2187
+    },
+    {
+      "path": "scripts/adapters/dnd5e.js",
+      "sha256": "2252a6ec8c7b842af7eaa3fedbeda13b7a71405557b6c6ab60e128d1c816be81",
+      "bytes": 17788
+    },
+    {
+      "path": "scripts/adapters/registry.js",
+      "sha256": "aad869a34d301a28e06f7f01c71e5f7917fae58ff75311e9470f30a25a5a4e94",
+      "bytes": 492
+    },
+    {
+      "path": "scripts/core/actor-quick-access.js",
+      "sha256": "e05cfbc5671cdff8de8aa769d2c0e423267a4012689dc69de3bc29ed99e94d17",
+      "bytes": 23565
+    },
+    {
+      "path": "scripts/core/button-colors.js",
+      "sha256": "d36a19d6ea4da7131b8eb94fa776fcc7c55c6753ca9a575c87ebedef1b5db797",
+      "bytes": 9327
+    },
+    {
+      "path": "scripts/core/check-hotbar.js",
+      "sha256": "291cf1066efaf99f0319e34407dbf1152a1a0ae5aa12e523b218e9a1f202a25c",
+      "bytes": 900
+    },
+    {
+      "path": "scripts/core/combat-profile.js",
+      "sha256": "bb447745cd78524087cd898625b1c0ee346288425bf92549d09b08e4e36101af",
+      "bytes": 1871
+    },
+    {
+      "path": "scripts/core/compatibility.js",
+      "sha256": "4fc41e6d6ab0ce700ddfee8152d50147ae77dd76e72335ffd7058b7906d14361",
+      "bytes": 938
+    },
+    {
+      "path": "scripts/core/custom-hotbar.js",
+      "sha256": "2ba59923733ebaf421653d48e8e8b47f3f6009a19bc7623fe411842a6990d2d0",
+      "bytes": 83069
+    },
+    {
+      "path": "scripts/core/debug.js",
+      "sha256": "43ad1310a2b9ff14c0030845f1b800dddd0a5e20ce1744c9a4f4b7b5aa0e4bbb",
+      "bytes": 466
+    },
+    {
+      "path": "scripts/core/docking.js",
+      "sha256": "afe8e3bbab08838926c780069f8c2ff92ca305a756c761783c98fa9a72676cb8",
+      "bytes": 4528
+    },
+    {
+      "path": "scripts/core/document-context.js",
+      "sha256": "9e7dc7ef2c259361308a94ca6f604411542bbacfd264eff216dcd9a9dc7b752d",
+      "bytes": 615
+    },
+    {
+      "path": "scripts/core/effect-tooltip.js",
+      "sha256": "2c506e563fad992c04b12c72f1c0f9bacff16d8fa3d6ee02f9583aa75e607b82",
+      "bytes": 7015
+    },
+    {
+      "path": "scripts/core/hotbar-maintenance.js",
+      "sha256": "cd6026e88a12c60ebc9f00e2cdec0c9cce4e3d4f10f2cd3c3e392778caf22813",
+      "bytes": 10955
+    },
+    {
+      "path": "scripts/core/hud-app.js",
+      "sha256": "20c00dd334b48ec02be5234dfc24b7cba04788364760894a5dcd00366d814de2",
+      "bytes": 75040
+    },
+    {
+      "path": "scripts/core/item-preview.js",
+      "sha256": "2940fb5417ebdba8ef012508577d7e5dbbd49a92e71bb326e317c83f50dadc07",
+      "bytes": 12908
+    },
+    {
+      "path": "scripts/core/macro-hotbar.js",
+      "sha256": "b1c853646ad15cce34b9d162d33f8be47bbfd1d8bb1bf62c942d0c611476bb92",
+      "bytes": 2403
+    },
+    {
+      "path": "scripts/core/panel-placement.js",
+      "sha256": "d5d5e43c476220a12bef6e184d092fe2b5c464b2b863743149782ca374f4f421",
+      "bytes": 1977
+    },
+    {
+      "path": "scripts/core/position-control.js",
+      "sha256": "a1f35147cbd3fc8ab536a2b24b3a03126e792729b9be507eaf20f3a41f2ff288",
+      "bytes": 1314
+    },
+    {
+      "path": "scripts/core/quick-access.js",
+      "sha256": "2688ce07fe6feeada139c5f63ee2769db8b68b8e2f906f42a9058bf6e6b3407f",
+      "bytes": 1046
+    },
+    {
+      "path": "scripts/core/scale-popover.js",
+      "sha256": "18e522828d0f9695420373bf015d3e1ffeba823549c0a2c7b8fbe89e062bd6b6",
+      "bytes": 4795
+    },
+    {
+      "path": "scripts/core/settings-app.js",
+      "sha256": "b5bff74f9a7443be40f940f824a419568e59517e1cd56c59152819ced15d9dcc",
+      "bytes": 18634
+    },
+    {
+      "path": "scripts/core/settings.js",
+      "sha256": "ec03b325912491397a2e5d64ff638494876d6c30730afa75aacee1d4c98d86b4",
+      "bytes": 13632
+    },
+    {
+      "path": "scripts/core/shared-macro-library.js",
+      "sha256": "17c4e134bbb530d879377cc8dbf8dc00ab6c574f82651d7de9a55b5bc93e8b05",
+      "bytes": 15079
+    },
+    {
+      "path": "scripts/main.js",
+      "sha256": "d5c7ce5bd539153d51483f52a74b09a40ac1a27da96d5a710ec308d34ca443f5",
+      "bytes": 6220
+    },
+    {
+      "path": "scripts/themes/registry.js",
+      "sha256": "f8ba3e33b76be55b23cdd768be91c209bb7a33f002a2372f2bf001bde440b9f7",
+      "bytes": 1778
+    },
+    {
+      "path": "styles/hud.css",
+      "sha256": "24929fd9c875e61e89e360d72bda612cf12da303e56714eb8ac728c538e0b180",
+      "bytes": 117976
+    },
+    {
+      "path": "templates/effect-tooltip.hbs",
+      "sha256": "b4db1367c650235dccc68654679b587fc2569571c29b9279a91126586f562fb6",
+      "bytes": 715
+    },
+    {
+      "path": "templates/hud.hbs",
+      "sha256": "b72b41c437b50ff28923a244d68366fed99ac6512f528d27e99804c366e59c8b",
+      "bytes": 19403
+    },
+    {
+      "path": "templates/settings.hbs",
+      "sha256": "9085c217574066edb21a48347d14ed1e2866304f37c67f3ffd085484ea4a7aed",
+      "bytes": 16453
+    },
+    {
+      "path": "tests/fixtures/v13-settings.json",
+      "sha256": "de81979eb4783520f7bad22d4820e59178cc540a238e111abb29bb91b94bcba5",
+      "bytes": 7037
+    },
+    {
+      "path": "tests/v14-compatibility.test.mjs",
+      "sha256": "9999b1f0e7d1f46e416a116cc7188e867456a8ca0a835916fb9c0cebcef217ef",
+      "bytes": 28259
+    },
+    {
+      "path": "tools/build-inputs.json",
+      "sha256": "be688172b2a26a7f2e5c223febe8c37155ece2b134ba1daaf24ea4fa3a72add0",
+      "bytes": 12591
+    },
+    {
+      "path": "tools/build.py",
+      "sha256": "678bf2cd37019b174da404b7d33c108d1392832a43b8ac6fda813d35dff7b218",
+      "bytes": 6143
+    }
+  ],
+  "portChangedFiles": [
+    "README.md",
+    "RELEASE_NOTES.md",
+    "docs/BUILD-NOTES.md",
+    "docs/DEVELOPMENT_HANDOFF.md",
+    "module.json",
+    "package.json",
+    "scripts/adapters/dnd5e-item-state.js",
+    "scripts/adapters/dnd5e-spells.js",
+    "scripts/adapters/dnd5e.js",
+    "scripts/core/hud-app.js",
+    "scripts/core/panel-placement.js",
+    "scripts/core/settings-app.js",
+    "scripts/core/settings.js",
+    "scripts/main.js",
+    "styles/hud.css",
+    "templates/hud.hbs",
+    "templates/settings.hbs",
+    "tests/v14-compatibility.test.mjs",
+    "tools/build-inputs.json",
+    "tools/build.py"
+  ],
+  "portAddedFiles": [
+    "docs/history/BUILD-NOTES-14.0.0-dev.3.md",
+    "docs/history/DEVELOPMENT_HANDOFF-14.0.0-dev.3.md",
+    "tests/browser-refresh-resize.test.mjs",
+    "tests/show-unprepared.test.mjs",
+    "tests/spell-preparation.test.mjs"
+  ]
 }

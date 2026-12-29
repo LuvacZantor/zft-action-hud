@@ -1,3 +1,11 @@
+# ZFT Action HUD v14.0.0-dev.4 | V14 development
+
+Port of owner-accepted V13 0.2.0-dev.5: independent spell visibility and preparation edit mode; native preparation state/icons and class counts; same-pointer repeated edits; compact labeled group controls; shared vertical resizing. Preserve V14 native hidden-casting protections, reminders and identity safeguards. Local validation only; live V14 acceptance outstanding.
+
+## Previous dev.3
+
+Critical Fumbles reminders restored without altering effects, durations, visibility or mechanics. See the archived dev.3 handoff.
+
 # ZFT Action HUD v14.0.0-dev.2 | V14 development
 
 - Limit the effects strip to conditions and temporary effects, preserving untimed conditions and temporary Item buffs. Permanent passive Item/feature bonuses still apply but no longer fill the icon row.

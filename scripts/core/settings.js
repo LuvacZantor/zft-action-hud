@@ -1,6 +1,6 @@
 import { THEME_CHOICES } from '../themes/registry.js';
 export const MODULE_ID = 'zft-action-hud';
-export const VERSION = '14.0.0-dev.3';
+export const VERSION = '14.0.0-dev.4';
 export const DEFAULT_POSITION = Object.freeze({ mode: 'docked', x: null, y: null }); // New clients anchor beside Foundry controls.
 
 export function registerSettings() {
@@ -161,12 +161,18 @@ export function registerSettings() {
     scope: 'client', config: true, type: Boolean, default: true,
     onChange: () => window.ZFTActionHud?.refresh?.()
   });
+  // Shared category browser height (logical CSS pixels); 0 = automatic.
+  // Client-local; never written to an Actor or to world settings.
+  game.settings.register(MODULE_ID, 'browserHeight', {
+    scope: 'client', config: false, type: Number, default: 0
+  });
   // Remember manually opened/closed action groups per client, Actor, category and group.
   game.settings.register(MODULE_ID, 'browserExpandedGroups', {
     scope: 'client', config: false, type: Object, default: {}
   });
   // All visibility preferences apply to the current user's HUD, never Actor data.
   const filters = [
+    ['showUnpreparedSpells', 'Show Unprepared Spells', 'Include unprepared leveled spells. Enable Edit Preparation in the Spells browser separately to change prepared spells. Cantrips, always-prepared spells and preparation-independent casting stay visible. Changing this setting does not change the Actor or shortcuts.', false],
     ['showUnchargedItems', 'Show Uncharged Items', 'Show inventory Items with no remaining charges; Items with alternative executable Activities are not hidden.', true],
     ['showUnequippedWeapons', 'Show Unequipped Weapons', 'Include weapons that are not equipped.', false],
     ['showUnequippedEquipment', 'Show Unequipped Equipment', 'Include unequipped armor and equipment.', true],

@@ -283,10 +283,16 @@ test('Macro execution remains native and cannot bypass native execution denial',
   assert.equal((await executeHotbarMacro(ref, { actor: a })).ok, false); assert.equal(calls, 0);
   macro.canExecute = true; assert.equal((await executeHotbarMacro(ref, { actor: a })).ok, true); assert.equal(calls, 1);
 });
-test('all 49 setting identities, scopes, types and defaults match the stable baseline', () => {
+test('original 49 settings remain byte-for-byte equivalent; 2 client-local preferences added', () => {
   const actual = []; game.settings.register = (module, key, options) => actual.push({ module, key,
     scope: options.scope, type: options.type.name, default: options.default });
-  registerSettings(); assert.deepEqual(actual, baselineSettings);
+  registerSettings();
+  const keys = new Set(baselineSettings.map(x => x.key));
+  assert.deepEqual(actual.filter(x => keys.has(x.key)), baselineSettings);
+  assert.deepEqual(actual.filter(x => !keys.has(x.key)), [
+    {module:'zft-action-hud', key:'browserHeight', scope:'client', type:'Number', default:0},
+    {module:'zft-action-hud', key:'showUnpreparedSpells', scope:'client', type:'Boolean', default:false}
+  ]);
 });
 test('complete baseline, protected source, theme assets and CSS geometry are preserved', () => {
   for (const file of buildInputs.baselineFiles) {
@@ -295,10 +301,16 @@ test('complete baseline, protected source, theme assets and CSS geometry are pre
       assert.equal(createHash('sha256').update(fs.readFileSync(full)).digest('hex'), file.sha256, file.path);
     }
   }
+  for (const file of buildInputs.portBaselineFiles) {
+    const full = path.join(root, file.path); assert.ok(fs.existsSync(full), file.path);
+    if (!buildInputs.portChangedFiles.includes(file.path)) {
+      assert.equal(createHash('sha256').update(fs.readFileSync(full)).digest('hex'), file.sha256, file.path);
+    }
+  }
   const cssBody = fs.readFileSync(path.join(root, 'styles/hud.css'), 'utf8').split('\n').slice(1).join('\n');
   assert.equal(createHash('sha256').update(cssBody).digest('hex'), buildInputs.cssBodySha256);
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'module.json')));
-  assert.equal(manifest.version, VERSION); assert.equal(VERSION, '14.0.0-dev.3');
+  assert.equal(manifest.version, VERSION); assert.equal(VERSION, '14.0.0-dev.4');
   assert.equal(manifest.compatibility.verified, undefined);
   assert.equal(manifest.relationships.systems[0].compatibility.verified, undefined);
 });
@@ -354,10 +366,10 @@ test('informational passive statuses do not become condition tiles', () => {
   assert.deepEqual(getActiveEffects(a, [{ id: 'magical', name: 'Magical', img: 'icons/svg/aura.svg' }]).effects, []);
 });
 test('HUD heading gets the current generation and version from runtime context', async () => {
-  const hud = { _migrateFavorites: async () => {}, _favoriteIds: () => [], _recentIds: () => [],
-    _macroLibraries: { configured: () => false }, _activeCategory: null };
+  const hud = Object.assign(Object.create(ZFTActionHud.prototype), { _migrateFavorites: async () => {}, _favoriteIds: () => [], _recentIds: () => [],
+    _macroLibraries: { configured: () => false }, _activeCategory: null });
   const context = await ZFTActionHud.prototype._prepareContext.call(hud, {});
-  assert.equal(context.foundryGeneration, '14'); assert.equal(context.moduleVersion, '14.0.0-dev.3');
+  assert.equal(context.foundryGeneration, '14'); assert.equal(context.moduleVersion, '14.0.0-dev.4');
   const template = fs.readFileSync(path.join(root, 'templates/hud.hbs'), 'utf8');
   assert.ok(template.includes('DEVELOPMENT · V{{foundryGeneration}}'));
   assert.ok(!template.includes('DEVELOPMENT · V13'));
@@ -407,4 +419,28 @@ test('an unowned recipient reminder remains protected against HUD removal',async
   const a=actor({isOwner:false});let deleted=0;
   const e=effect(a,'reminder',{isTemporary:false,flags:{'zft-critical-fumbles':{managed:true,reminderEffect:true}},delete:async()=>deleted++});
   a.effects.set(e.id,e);assert.equal(await ZFTActionHud.prototype._removeEffect.call({_actor:a},'effect:reminder'),false);assert.equal(deleted,0);
+});
+
+test('V14 hidden native spells remain excluded and cannot be prepared with edit mode active', async () => {
+  const a = actor();
+  const visible = {id:'visible', name:'Visible spell', type:'spell', isOwner:true, system:{prepared:0,method:'spell',level:1,canPrepare:true}};
+  const hidden = {...visible,id:'hidden',name:'Hidden spell',isHidden:true,
+    update: async () => assert.fail('hidden spell must not be edited')};
+  a.items.set(visible.id,visible); a.items.set(hidden.id,hidden);
+  settings.set('showUnpreparedSpells',true);
+  const c = dnd5eAdapter.getCategories(a,[],{editPreparation:true}).find(c=>c.id==='spells');
+  assert.ok(c.groups.flatMap(g=>g.items).some(i=>i.id===visible.id));
+  assert.ok(!c.groups.flatMap(g=>g.items).some(i=>i.id===hidden.id));
+  await assert.rejects(dnd5eAdapter.toggleItemState(a,hidden.id,'prepare',1,true));
+});
+test('V14 preparation edit visibility cannot revive a hidden feature casting or its cached spell', () => {
+  const {a,source,cast,cached,id} = castingFixture();
+  settings.set('showUnpreparedSpells',true);
+  for (const target of [source,cast]) {
+    target.isHidden=true;
+    const c=dnd5eAdapter.getCategories(a,[],{editPreparation:true}).find(c=>c.id==='spells');
+    const ids=c?.groups.flatMap(g=>g.items.map(i=>i.id))??[];
+    assert.ok(!ids.includes(id)); assert.ok(!ids.includes(cached.id));
+    target.isHidden=false;
+  }
 });
