@@ -3,7 +3,7 @@ import { getDnd5eRollCategories, rollDnd5eCheck, getDnd5eToolPresentation, getDn
 import { dnd5eItemControls, toggleDnd5eItemState } from './dnd5e-item-state.js';
 import { getDnd5eSpellSlots, adjustDnd5eSpellSlot } from './dnd5e-spell-slots.js';
 import { getDnd5eInspiration, setDnd5eInspiration } from './dnd5e-inspiration.js';
-import { collectSpellActions, findActivity, parseCastActionId, cachedForActivity, isFeatureSpellSource } from './dnd5e-spells.js';
+import { collectSpellActions, isUnpreparedSpell, getDnd5ePreparationSummary, findActivity, parseCastActionId, cachedForActivity, isFeatureSpellSource } from './dnd5e-spells.js';
 import { EQUIPPABLE_CATEGORY_SETTINGS, shouldShowInventoryItem, remainingUses } from './dnd5e-visibility.js';
 import { getActiveEffects } from './dnd5e-effects.js';
 import { getDnd5eItemResources, getDnd5eActorResources } from './dnd5e-resource-indicators.js';
@@ -72,7 +72,7 @@ function resourceUses(uses) {
   return remainingUses(uses);
 }
 
-function previewItem(item, favorites, activeItemIds, action = null, actor = null) {
+function previewItem(item, favorites, activeItemIds, action = null, actor = null, editPreparation = false) {
   const id = action?.id ?? item.id;
   const resourceBadges = getDnd5eItemResources(item, action?.activity ?? null);
   const uses = resourceUses(action?.activity?.uses) ?? resourceUses(item.system?.uses);
@@ -80,11 +80,10 @@ function previewItem(item, favorites, activeItemIds, action = null, actor = null
     id,
     name: action?.name ?? item.name,
     img: action?.img || item.img || 'icons/svg/item-bag.svg',
-    itemState: action?.id && String(action.id).startsWith('cast:') ? null : dnd5eItemControls(item, actor),
+    itemState: action?.id && String(action.id).startsWith('cast:') ? null : dnd5eItemControls(item, actor, editPreparation),
     itemStateId: item.id,
     toolCheck: item.type === 'tool' ? getDnd5eToolPresentation(actor,item) : null,
-    sourceLabel: action?.sourceLabel || (item.type === 'spell' && Number(item.system?.level) > 0 &&
-      item.system?.method === 'spell' && Number(item.system?.prepared) === 0 ? 'Unprepared' : ''),
+    sourceLabel: action?.sourceLabel || (isUnpreparedSpell(item) ? 'Unprepared' : ''),
     favorite: favorites.has(id),
     active: activeItemIds.has(item.id),
     hasUses: Boolean(uses),
@@ -114,8 +113,9 @@ function sourceCastName(item) {
 export const dnd5eAdapter = Object.freeze({
   systemId: 'dnd5e',
   actionHelpText: 'Click to use with the game system · Right-click for Item sheet · Drag to Favorites or Custom Hotbar.',
-  inventorySettings: Object.freeze(['showUnchargedItems', ...Object.values(EQUIPPABLE_CATEGORY_SETTINGS)]),
+  inventorySettings: Object.freeze(['showUnpreparedSpells', 'showUnchargedItems', ...Object.values(EQUIPPABLE_CATEGORY_SETTINGS)]),
   inventoryFilterOptions: Object.freeze([
+    { key: 'showUnpreparedSpells', label: 'Show Unprepared Spells' },
     { key: 'showUnchargedItems', label: 'Show Uncharged Items' },
     { key: 'showUnequippedWeapons', label: 'Show Unequipped Weapons' },
     { key: 'showUnequippedEquipment', label: 'Show Unequipped Equipment' },
@@ -143,7 +143,16 @@ export const dnd5eAdapter = Object.freeze({
     return items.length ? { label: 'Spell Slots', icon: 'fa-solid fa-wand-magic-sparkles', items } : null;
   },
   adjustResource: adjustDnd5eSpellSlot,
-  toggleItemState: toggleDnd5eItemState,
+  getPreparationControl(actor, id, editPreparation = false) {
+    const enabled = editPreparation === true && game.settings.get('zft-action-hud', 'showUnpreparedSpells') === true;
+    return dnd5eItemControls(actor?.items?.get(id), actor, enabled).prepare;
+  },
+  toggleItemState(actor, id, kind, desired, editPreparation = false) {
+    // Require explicit edit mode AND committed visibility at execution.
+    const enabled = kind === 'prepare' && editPreparation === true
+      && game.settings.get('zft-action-hud', 'showUnpreparedSpells') === true;
+    return toggleDnd5eItemState(actor, id, kind, desired, enabled);
+  },
   getInspiration: getDnd5eInspiration,
   setInspiration: setDnd5eInspiration,
   getActorSummary(actor) { return this.getHealth(actor); },
@@ -171,7 +180,7 @@ export const dnd5eAdapter = Object.freeze({
   rollCheck: rollDnd5eCheck,
   getCheckShortcuts: getDnd5eCheckShortcuts,
   getCheckShortcut: getDnd5eCheckShortcut,
-  getCategories(actor, favoriteIds = []) {
+  getCategories(actor, favoriteIds = [], { editPreparation = false } = {}) {
     if (!actor?.items) return [];
     const favorites = new Set(favoriteIds);
     const items = Array.from(actor.items.values());
@@ -186,6 +195,13 @@ export const dnd5eAdapter = Object.freeze({
       definitions.push({ id: 'other', label: 'Other', icon: 'fa-solid fa-ellipsis', types: [] });
     }
     const spellActions = collectSpellActions(items);
+    const spellPools = getDnd5eSpellSlots(actor);
+    const showUnprepared = preferences.showUnpreparedSpells === true;
+    const editing = editPreparation === true && showUnprepared && Boolean(actor.isOwner);
+    // Filter the browser, not the underlying action collection or quick access.
+    const hiddenSpells = showUnprepared ? [] : spellActions.filter(action =>
+      !action.activity && !action.missingSource && isUnpreparedSpell(action.item));
+    const hiddenSpellIds = new Set(hiddenSpells.map(action => action.id));
     const itemCategories = definitions.map(def => {
       const categoryItems = def.id === 'spells' ? [] : items.filter(item =>
         def.id === 'other' ? !knownTypes.has(item.type) : def.types.includes(item.type));
@@ -196,20 +212,21 @@ export const dnd5eAdapter = Object.freeze({
         setting: settingKey, checked: preferences[settingKey] !== false,
         label: 'Show Unequipped'
       } : null;
-      const matches = def.id === 'spells' ? spellActions : categoryItems
+      const unpreparedFilter = def.id === 'spells' && (spellActions.length > 0 || spellPools.length > 0)
+        ? { setting: 'showUnpreparedSpells', checked: showUnprepared, locked: editing } : null;
+      const matches = def.id === 'spells' ? spellActions.filter(action => !hiddenSpellIds.has(action.id)) : categoryItems
         .filter(item => shouldShowInventoryItem(item, def.id, preferences))
         .map(item => ({ id: item.id, item, group: subcategoryFor(item, def.id) }));
       const groupMap = new Map();
       for (const action of matches) {
         const group = action.group;
         if (!groupMap.has(group.id)) groupMap.set(group.id, { ...group, items: [] });
-        groupMap.get(group.id).items.push(previewItem(action.item, favorites, activeItemIds, action, actor));
+        groupMap.get(group.id).items.push(previewItem(action.item, favorites, activeItemIds, action, actor, editing));
       }
       // Slot badges attach to their native spell-level header; generate an empty header if
       // slots exist at a level for which no spell is currently prepared.
       if (def.id === 'spells') {
-        const pools = getDnd5eSpellSlots(actor);
-        for (const pool of pools) {
+        for (const pool of spellPools) {
           const key = pool.id === 'pact' ? 'pact-slots' : `level-${Number(pool.id.slice(5))}`;
           if (!groupMap.has(key)) {
             const level = pool.id === 'pact' ? 10 : Number(pool.id.slice(5));
@@ -235,9 +252,14 @@ export const dnd5eAdapter = Object.freeze({
       }
       const groups = [...groupMap.values()].sort((a, b) => a.order - b.order || a.label.localeCompare(b.label));
       groups.forEach(group => group.items.sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id)));
-      return { id: def.id, label: def.label, shortLabel: def.shortLabel ?? null, icon: def.icon, count: matches.length + (def.id === 'tools' ? getDnd5eToolChecks(actor).length : 0), groups, equippedFilter, secondary: def.id === 'tools' };
+      // Retain filtered spells for existing Favorites/Recent, independent of
+      // this browser toggle. Do not add them to browser groups or counts.
+      const quickAccessItems = def.id === 'spells'
+        ? hiddenSpells.map(action => previewItem(action.item, favorites, activeItemIds, action, actor, editing)) : [];
+      const preparationSummary = def.id === 'spells' ? getDnd5ePreparationSummary(actor) : [];
+      return { spellBrowser: def.id === 'spells', preparationEdit: unpreparedFilter ? { checked: editing, disabled: !actor.isOwner } : null, preparationSummary, id: def.id, label: def.label, shortLabel: def.shortLabel ?? null, icon: def.icon, count: matches.length + (def.id === 'tools' ? getDnd5eToolChecks(actor).length : 0), groups, equippedFilter, unpreparedFilter, quickAccessItems, secondary: def.id === 'tools' };
     }).filter(category => category.count > 0 || category.id === 'tools' || category.equippedFilter ||
-      (category.id === 'spells' && getDnd5eSpellSlots(actor).length > 0) ||
+      category.unpreparedFilter || category.preparationSummary.length > 0 ||
       (category.id === 'features' && getDnd5eActorResources(actor).length > 0));
     return [...itemCategories, ...getDnd5eRollCategories(actor)];
   },

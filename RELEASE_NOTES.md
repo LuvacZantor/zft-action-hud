@@ -1,3 +1,50 @@
+# ZFT Action HUD v0.2.0 | Stable V13
+
+Owner accepted 0.2.0-dev.5 December 29, 2026. Stable promotion retains exactly the tested spell-preparation workflow, visibility, icon controls, repeat-click fix, labeled expand/collapse, resizing and all previous functionality. Only version metadata and documentation differ from dev.5. No V14 change is included in this branch.
+
+# ZFT Action HUD v0.2.0-dev.5 | V13 test build
+
+- Independent Show Unprepared and Edit Preparation controls. Editing automatically shows and locks visibility; ending editing leaves visibility checked and status icons read-only.
+- Repeat-click correction uses fresh native Item state, in-place icon synchronization and a mutation-only guard. Pending asynchronous updates remain protected.
+- Restore labeled, compact Expand All and Collapse All title-bar buttons with wrap safety. Preserve resizing, existing icons, permissions, native casting, slots and shortcuts.
+- Temporary edit mode resets on actor change or HUD closure/reload. V13 live retest pending, V14 and GitHub unchanged.
+
+---
+
+# ZFT Action HUD v0.2.0-dev.4 | V13 test build
+
+- Show Unprepared is the preparation-management gate. Read-only state icons when off; editable ordinary preparation states when on. Protect against delayed, stale and forged HUD clicks. Always Prepared is only configurable on the original Item.
+- Replace visible spell preparation words with sheet-style icons and descriptive tooltips.
+- Restore compact title-bar Expand All / Collapse All controls; remove full-width toolbar.
+- Preserve dev.3 filter reconciliation, resizable browser, native counts and action behavior. V13 live retest pending; no GitHub or V14 changes.
+
+---
+
+# ZFT Action HUD v0.2.0-dev.3 | V13 test build
+
+- Authoritative native preparation-state classifier used for visibility and preparation edits.
+- Prepared / Unprepared state labels, not action text. Always Prepared remains read-only.
+- Serialized/coalesced HUD refreshes; explicitly re-render after client filter setting commits and native preparation updates.
+- Shared client-local vertical category resize handle with viewport and zoom constraints; double-click or Home to reset.
+- Preserves dev.2 spell slot controls, group expansion, class totals, Favorites and native casting. V13 live retest pending; no GitHub or V14 changes.
+
+---
+
+# ZFT Action HUD v0.2.0-dev.2 | V13 test build
+
+- Direct owner-only native preparation controls for eligible spells; immutable always-prepared spells identified.
+- Native class preparation totals and allowances; no new calculation or custom enforcement.
+- Visible labeled Expand All and Collapse All spell-browser buttons.
+- Retains dev.1 filter, Favorites, Recent, hotbar, slots and casting behavior. Local package only; V13 live verification pending. V14 unchanged.
+
+---
+
+# ZFT Action HUD v0.2.0-dev.1 | V13 test build
+
+Adds a default-off, client-local Show Unprepared toggle to Spells. See README for scope and TESTING.md for acceptance. Local test build only; no GitHub write, release, or V14 change.
+
+---
+
 # ZFT Action HUD v0.1.1 | Foundry V13
 
 ## Patch changes (v0.1.1)

@@ -1,4 +1,54 @@
-# ZFT Action HUD v0.1.1
+# ZFT Action HUD v0.2.0 | Stable V13
+
+Promoted from owner-accepted V13 0.2.0-dev.5 on 2026-12-29. This is a version/documentation-only promotion of that tested implementation, based on stable main 0.1.1. Target Foundry 13.351 / D&D5e 5.2.5; not a V14 build.
+
+- Show Unprepared visibility filter and independently controlled Edit Preparation mode. Editing automatically shows and locks unprepared spells; status icons remain read-only outside editing. Always Prepared is never changed by HUD editing.
+- Native class preparation totals; numeric native state changes; repeat clicks without moving the pointer.
+- Labeled compact Expand All / Collapse All in browser title bar; vertical-only browser resizing and reset.
+- Existing settings, actor data, themes, shortcuts, casting/slots and inventory behavior preserved.
+
+Owner accepted the targeted dev.5 behavior. Offline and packaging verification for stable version recorded in the paired report. Broader live integration was not recertified. See [acceptance record](docs/validation/2026-12-29-v13-dev5-acceptance.md).
+
+## Historical V13 dev.5
+
+# ZFT Action HUD v0.2.0-dev.5
+
+## V13 dev.5: dedicated preparation editing and compact labeled controls
+
+- Show Unprepared is visibility only. Edit Preparation is an explicit, temporary, owner-only mode in the Spells tab. Enabling it automatically checks and locks Show Unprepared; disabling editing leaves visibility checked and unlocks the filter. Edit mode resets on HUD closure/reload, Actor change, or external disabling of visibility. No new persistent setting or Actor flag.
+- Repeated clicks on the same icon resolve the current native Item state instead of using a stale rendered target. Update the existing icon and release the per-Item mutation guard before waiting for the full browser refresh. Outstanding duplicate requests are ignored; subsequent clicks after native commit work without a pointer-leave event. Always Prepared, overridden states and inaccessible Items remain locked.
+- Compact, labeled Expand All and Collapse All title-bar buttons. The header may wrap on very narrow displays; no full-width toolbar. Existing width, vertical resizing, search, slot shields and shortcut behavior are preserved.
+- Foundry V13 13.351 / D&D5e 5.2.5 target. Live check still required; no V14 or GitHub changes.
+
+## Previous V13 dev.4: compact spell status controls and safe preparation editing
+
+- Show Unprepared off: prepared and always-prepared spells remain visible with read-only status icons; unprepared spells are hidden. On: eligible owned prepared/unprepared spells can be toggled without disappearing. Always Prepared remains read-only, as do overridden states.
+- Native sheet-style preparation symbols: filled sun (prepared), outlined sun (unprepared), certificate (always prepared). Tooltips communicate status and whether editing is allowed. Adapter mutation and HUD dispatch both guard against stale controls when the checkbox is off or changing.
+- Compact Expand All / Collapse All icon buttons return to the category title bar, alongside the close button; no full-width toolbar.
+- Retains dev.3 vertical browser resizing and synchronized spell browser refresh. V13 live testing pending; V14 untouched.
+
+## Previous V13 dev.3: synchronized spell states and resizable category browser
+
+- Prepared, Unprepared and Always Prepared labels show the current native state. Click only the first two to toggle; always-prepared and effectively overridden states remain protected. The filter uses the same preparation classifier. After a filter change, explicitly render the committed setting; coalesce concurrent refreshes and rerender if an Item/setting update arrives during rendering. Compare the rendered spell-card membership and checkbox against a fresh adapter snapshot, with one bounded retry on mismatch.
+- Shared vertical resize handle on the outer edge of every category menu, opening up or down. Client-local logical-pixel height, capped to available viewport space and scaled with HUD zoom. Double-click or Home resets to the original automatic sizing; arrows resize and End fills available space. Width is unchanged.
+- Target: V13 / D&D5e 5.2.5. Dev.2 live test reported reversed visibility and confusing state labels; this build addresses likely stale rendering and verifies native state mapping, but the exact live cause is not yet proven.
+
+## Previous V13 dev.2: Spell preparation and group visibility
+
+- Prepare or Unprepare directly from a leveled spell card; turn on Show Unprepared to access hidden spells. Native D&D5e Item preparation only; always-prepared spells show a locked Always state. Cantrips, preparation-independent methods, cached activity spells and read-only Items are not editable.
+- Prepared Spells shows native per-class totals/allowances, independent of browser filters. No custom cap or slot consumption. Labels follow the native class/subclass spellcasting definition.
+- Labeled Expand All and Collapse All controls are always discoverable in Spells; they act on currently displayed groups and preserve the existing search and group persistence behavior.
+
+## Previous V13 test build: Show Unprepared Spells
+
+- Spells browser: Show Unprepared checkbox next to Show Search, default off. Personal client setting, also available under HUD Settings > Actions and Foundry Module Settings.
+- Hides explicitly unprepared leveled spells for methods requiring preparation (including Pact Magic in D&D5e 5.2.5). Cantrips, prepared/always-prepared, at-will, innate, ritual-only and feature casting remain visible. Missing preparation data remains visible.
+- The Spells category stays accessible even if every spell is filtered out. Counts and search apply to the displayed spells; spell-slot shields remain available. Favorites, Recent, hotbar assignments, resource consumption and native casting are unchanged.
+- Complete manual-install package based on main v0.1.1 (853ef7ae845295738c95c2a5d2f3635c54a7b551), preserving the player-click fix and all six textures. Historical statements below refer to earlier builds. V13/D&D5e 5.2.5 live verification pending; V14 untouched. No GitHub writes.
+
+---
+
+## Historical stable v0.1.1
 
 ## Development standards
 

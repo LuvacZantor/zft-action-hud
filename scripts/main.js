@@ -113,7 +113,7 @@ Hooks.once('ready', async () => {
 
   try {
     if (game.settings.get(MODULE_ID, 'enabled')) {
-      await app.render(true);
+      await app.refresh();
       await app._customHotbar.syncCombatProfile();
     }
     debugLog(`Preview ready (Foundry ${game.version}, ${game.system.id} ${game.system.version})`);

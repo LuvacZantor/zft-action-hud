@@ -223,7 +223,7 @@ export class ZFTActionHudSettings extends Mixin(Base) {
           if (key === 'enabled' || key === 'hudFloatingLocked' || key.startsWith('hotbar') || ['showCustomHotbar','showHotbarLabels'].includes(key)) return;
           // These settings already invoke HUD.refresh via their registered
           // onChange callback; don't queue a second full render.
-          if (['showRecentButton','showUnchargedItems','showUnequippedWeapons','showUnequippedEquipment',
+          if (['showRecentButton','showUnpreparedSpells','showUnchargedItems','showUnequippedWeapons','showUnequippedEquipment',
             'showUnequippedConsumables','showUnequippedTools','showUnequippedContainers',
             'showActiveEffects','clientDebugLogging','gmDebugLogging'].includes(key)) return;
           this.hud?.applyAppearance();

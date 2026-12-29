@@ -2,7 +2,7 @@ import { MODULE_ID, VERSION, DEFAULT_POSITION } from './settings.js';
 import { resolveTheme, nextClientTheme } from '../themes/registry.js';
 import { getActiveActor, getPortrait } from './compatibility.js';
 import { getSystemAdapter } from '../adapters/registry.js';
-import { choosePanelPlacement, choosePanelHorizontalPlacement } from './panel-placement.js';
+import { choosePanelPlacement, choosePanelHorizontalPlacement, browserHeightGeometry, dragBrowserHeight } from './panel-placement.js';
 import { upperLeftDockPosition, foundryDockObstacles } from './docking.js';
 import { currentPositionState, nextPositionState, positionControlPresentation } from './position-control.js';
 import { toggleId, placeFavorite, pushRecent, uniqueIds } from './quick-access.js';
@@ -45,6 +45,15 @@ export class ZFTActionHud extends HandlebarsMixin(AppV2) {
     this._expandedSave = Promise.resolve();
     this._resourcePending = new Set();
     this._itemStatePending = new Set();
+    this._filterPending = new Set();
+    this._editPreparation = false; // Explicit, temporary management mode; never persisted.
+    this._refreshRequested = false;
+    this._refreshPromise = null;
+    this._browserHeightPreview = null;
+    this._browserHeightSave = Promise.resolve();
+    this._browserHeightTicket = null;
+    this._browserResize = null;
+    this._browserPlacement = null;
     this._sidebarResizeObserver = null;
     this._hpPanelOpen = false;
     this._settingsWindow = null;
@@ -73,6 +82,8 @@ export class ZFTActionHud extends HandlebarsMixin(AppV2) {
     this._boundDragMove = this._dragMove.bind(this);
     this._boundDragEnd = this._dragEnd.bind(this);
     this._boundViewportResize = this._onViewportResize.bind(this);
+    this._boundBrowserResizeMove = this._moveBrowserResize.bind(this);
+    this._boundBrowserResizeEnd = this._endBrowserResize.bind(this);
   }
 
   _actorKey(actor = this._actor) {
@@ -113,13 +124,18 @@ export class ZFTActionHud extends HandlebarsMixin(AppV2) {
     const context = await super._prepareContext(options);
     const actor = getActiveActor();
     const adapter = getSystemAdapter();
+    if (this._actorKey(actor) !== this._actorKey(this._actor)
+      || game.settings.get(MODULE_ID, 'showUnpreparedSpells') !== true || !actor?.isOwner) {
+      this._editPreparation = false;
+    }
     this._actor = actor;
     await this._migrateFavorites(actor);
     const favoriteIds = this._favoriteIds(actor);
     const recentIds = this._recentIds(actor);
     const showBrowserSearch = game.settings.get(MODULE_ID, 'showBrowserSearch');
-    const categories = (adapter?.getCategories(actor, favoriteIds) ?? []).map(category => ({
+    const categories = (adapter?.getCategories(actor, favoriteIds, { editPreparation: this._preparationEditActive() }) ?? []).map(category => ({
       ...category, showBrowserSearch,
+      showGroupControls: Boolean(category.spellBrowser || category.groups?.length),
       // RPG adapters own resource labels, fields and storage semantics.
       resourceSection: adapter?.getCategoryResourceSection?.(actor, category.id) ?? null
     }));
@@ -128,7 +144,10 @@ export class ZFTActionHud extends HandlebarsMixin(AppV2) {
     const inspiration = adapter?.getInspiration?.(actor) ?? null;
     const health = adapter?.getHealth?.(actor) ?? adapter?.getActorSummary?.(actor) ?? null;
     const tempHp = Math.max(0, Number(health?.temp) || 0);
-    const availableItems = new Map(categories.flatMap(c => c.groups).flatMap(g => g.items).map(item => [item.id, item]));
+    const availableItems = new Map(categories.flatMap(c => [
+      ...c.groups.flatMap(g => g.items),
+      ...(c.quickAccessItems ?? [])
+    ]).map(item => [item.id, item]));
     const usableFavorites = favoriteIds.map(id => availableItems.get(id)).filter(Boolean);
     const usableRecent = recentIds.map(id => availableItems.get(id)).filter(Boolean);
     const quickAccessExpanded = !game.settings.get(MODULE_ID, 'favoritesCollapsed');
@@ -227,9 +246,9 @@ export class ZFTActionHud extends HandlebarsMixin(AppV2) {
     const effects = getSystemAdapter()?.getActiveEffects?.(this._actor)?.effects ?? [];
     void this._effectTooltips.wire(root, effects, root.dataset.theme).catch(error =>
       console.warn(`${LOG} | Could not render enriched effect tooltips`, error));
+    this._placeEffectDock();
     this._setBrowserOpen(this._browserOpen, { resetSearch: false });
     this._restoreBrowserState();
-    this._placeEffectDock();
     this._setHpPanelOpen(this._hpPanelOpen);
     this._customHotbar.render(this._actor);
     this._macroLibraries.refresh();
@@ -373,15 +392,20 @@ export class ZFTActionHud extends HandlebarsMixin(AppV2) {
       });
     });
     root.querySelectorAll('[data-hud-filter-setting]').forEach(input => {
-      input.addEventListener('change', async () => {
-        const key = input.dataset.hudFilterSetting;
-        try {
-          await game.settings.set(MODULE_ID, key, Boolean(input.checked));
-        } catch (error) {
-          console.error(`${LOG} | Cannot save inventory filter ${key}`, error);
-          ui.notifications?.warn('Could not update inventory visibility; see console.');
-        }
-      });
+      if (this._filterPending?.has(input.dataset.hudFilterSetting)
+        || (input.dataset.hudFilterSetting === 'showUnpreparedSpells' && this._filterPending?.has('editPreparation'))) input.disabled = true;
+      input.addEventListener('change', () => this._setBrowserFilter(input));
+    });
+    root.querySelectorAll('[data-hud-edit-preparation]').forEach(input => {
+      if (this._filterPending?.has('editPreparation')) input.disabled = true;
+      input.addEventListener('change', () => this._setPreparationEdit(input));
+    });
+    const resizeHandle = root.querySelector('[data-hud-browser-resize]');
+    resizeHandle?.addEventListener('pointerdown', event => this._startBrowserResize(event));
+    resizeHandle?.addEventListener('keydown', event => this._keyBrowserResize(event));
+    resizeHandle?.addEventListener('dblclick', event => {
+      event.preventDefault(); event.stopPropagation();
+      void this._saveBrowserHeight(0);
     });
     const colorButtons = root.querySelectorAll('[data-hud-category], [data-hud-control="favorites"], [data-hud-control="recent"]');
     for (const button of colorButtons) {
@@ -501,10 +525,19 @@ export class ZFTActionHud extends HandlebarsMixin(AppV2) {
       });
     });
 
+    const stateActorKey = this._actorKey();
     root.querySelectorAll('[data-hud-item-state]').forEach(button => {
+      if (button.dataset.hudItemState === 'prepare') {
+        button.addEventListener('pointerdown', event => event.stopPropagation());
+        if (this._itemStatePending?.has(`${this._actorKey()}:${button.dataset.itemId}:prepare`)) {
+          button.setAttribute('aria-busy', 'true');
+        }
+      }
       button.addEventListener('click', async event => {
         event.preventDefault(); event.stopPropagation();
-        await this._toggleBrowserItemState(button.dataset.itemId, button.dataset.hudItemState);
+        if (button.dataset.hudItemState === 'prepare' && stateActorKey !== this._actorKey()) return;
+        await this._toggleBrowserItemState(button.dataset.itemId, button.dataset.hudItemState,
+          button.dataset.preparationTarget === undefined ? undefined : Number(button.dataset.preparationTarget));
       });
     });
     root.querySelectorAll('[data-hud-resource-adjust]').forEach(button => {
@@ -552,18 +585,204 @@ export class ZFTActionHud extends HandlebarsMixin(AppV2) {
     root.querySelector('[data-drag-handle]')?.addEventListener('pointerdown', event => this._dragStart(event));
   }
 
-  async _toggleBrowserItemState(id, kind) {
+  _preparationEditActive() {
+    return this._editPreparation === true && Boolean(this._actor?.isOwner)
+      && game.settings.get(MODULE_ID, 'showUnpreparedSpells') === true;
+  }
+
+  /** Editing is opt-in each HUD session. Keep the full list visible until the
+   * player exits editing; never use the visibility checkbox as permission. */
+  async _setPreparationEdit(input) {
+    const pending = this._filterPending ??= new Set();
+    const key = 'editPreparation';
+    if (pending.has(key) || pending.has('showUnpreparedSpells') || !this._actor?.isOwner) {
+      input.checked = this._preparationEditActive();
+      return;
+    }
+    const actorKey = this._actorKey();
+    const requested = Boolean(input.checked);
+    pending.add(key);
+    this._editPreparation = false; // lock immediately, even during async setting writes
+    input.disabled = true;
+    const visibility = this.element?.querySelector('[data-hud-filter-setting="showUnpreparedSpells"]');
+    if (visibility) visibility.disabled = true;
+    try {
+      if (requested && game.settings.get(MODULE_ID, 'showUnpreparedSpells') !== true) {
+        await game.settings.set(MODULE_ID, 'showUnpreparedSpells', true);
+      }
+      this._editPreparation = requested && this._actorKey() === actorKey
+        && Boolean(this._actor?.isOwner) && game.settings.get(MODULE_ID, 'showUnpreparedSpells') === true;
+    } catch (error) {
+      console.error(`${LOG} | Cannot enable spell preparation editing`, error);
+      ui.notifications?.warn('Could not enable Edit Preparation; see console.');
+    } finally {
+      pending.delete(key);
+      input.checked = this._preparationEditActive();
+      input.disabled = !this._actor?.isOwner;
+      if (visibility) { visibility.checked = Boolean(game.settings.get(MODULE_ID, 'showUnpreparedSpells')); visibility.disabled = this._preparationEditActive(); }
+      try { await this._refreshSpellBrowser(); }
+      catch (error) { console.warn(`${LOG} | Could not refresh preparation controls`, error); }
+    }
+  }
+
+  /** Wait for the committed preference, even if the setting's onChange already
+   * asked for a render while the store was being updated. */
+  async _setBrowserFilter(input) {
+    const key = input.dataset.hudFilterSetting;
+    if (!getSystemAdapter()?.inventorySettings?.includes(key)) return;
+    const pending = this._filterPending ??= new Set();
+    if (pending.has(key) || (key === 'showUnpreparedSpells'
+      && (pending.has('editPreparation') || this._preparationEditActive()))) {
+      input.checked = Boolean(game.settings.get(MODULE_ID, key));
+      return;
+    }
+    const requested = Boolean(input.checked);
+    pending.add(key);
+    input.disabled = true;
+    try {
+      await game.settings.set(MODULE_ID, key, requested);
+      if (key === 'showUnpreparedSpells') await this._refreshSpellBrowser();
+      else await this.refresh();
+    } catch (error) {
+      console.error(`${LOG} | Cannot save action filter ${key}`, error);
+      ui.notifications?.warn('Could not update action visibility; see console.');
+    } finally {
+      pending.delete(key);
+      // The render may have replaced this input. Reconcile the current DOM,
+      // not just a detached previous checkbox, with the committed setting.
+      const committed = Boolean(game.settings.get(MODULE_ID, key));
+      input.checked = committed; input.disabled = false;
+      for (const current of this.element?.querySelectorAll('[data-hud-filter-setting]') || []) {
+        if (current.dataset.hudFilterSetting === key) {
+          current.checked = committed; current.disabled = false;
+        }
+      }
+    }
+  }
+
+  /** Compare the completed visible browser DOM with a fresh adapter snapshot.
+   * Search/collapsed groups may hide cards, so compare membership, not visibility.
+   * A bounded retry addresses a dropped/coalesced render without touching data. */
+  _spellBrowserMismatch() {
+    if (!this._browserOpen || this._activeCategory !== 'spells' || !this._actor) return null;
+    const adapter = getSystemAdapter();
+    if (!adapter?.inventorySettings?.includes('showUnpreparedSpells')) return null;
+    const category = adapter.getCategories(this._actor, [], { editPreparation: this._preparationEditActive() }).find(c => c.id === 'spells');
+    const panel = this.element?.querySelector('[data-category-panel="spells"]');
+    const items = category?.groups.flatMap(group => group.items) || [];
+    const expected = new Set(items.map(item => item.id));
+    const rendered = new Set(Array.from(panel?.querySelectorAll('[data-hud-action-card]') || [], card => card.dataset.hudActionCard));
+    const expectedPreparation = new Map(items.filter(item => item.itemState?.prepare)
+      .map(item => [item.itemStateId, item.itemState.prepare]));
+    const renderedPreparation = new Map(Array.from(panel?.querySelectorAll('[data-hud-item-state="prepare"]') || [],
+      button => [button.dataset.itemId, button]));
+    let preparationMismatchCount = 0;
+    for (const [id, control] of expectedPreparation) {
+      const button = renderedPreparation.get(id);
+      if (!button || button.disabled !== !control.editable
+        || button.dataset.preparationStatus !== control.label
+        || Number(button.dataset.preparationTarget) !== control.desired) preparationMismatchCount++;
+    }
+    for (const id of renderedPreparation.keys()) if (!expectedPreparation.has(id)) preparationMismatchCount++;
+    const visibilityInput = panel?.querySelector('[data-hud-filter-setting="showUnpreparedSpells"]');
+    const checked = visibilityInput?.checked ?? null;
+    const wanted = category?.unpreparedFilter?.checked ?? null;
+    const editChecked = panel?.querySelector('[data-hud-edit-preparation]')?.checked ?? null;
+    const editWanted = category?.preparationEdit?.checked ?? null;
+    const missing = [...expected].filter(id => !rendered.has(id));
+    const extra = [...rendered].filter(id => !expected.has(id));
+    if (!missing.length && !extra.length && !preparationMismatchCount && checked === wanted && editChecked === editWanted) return null;
+    return { actor: this._actor.name, checked, wanted, editChecked, editWanted, expectedCount: expected.size,
+      renderedCount: rendered.size, missingCount: missing.length, extraCount: extra.length, preparationMismatchCount };
+  }
+
+  async _refreshSpellBrowser() {
+    let mismatch;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await this.refresh();
+      mismatch = this._spellBrowserMismatch();
+      if (!mismatch) return;
+    }
+    console.warn(`${LOG} | Spell browser did not synchronize after retry`, mismatch);
+  }
+
+  async _toggleBrowserItemState(id, kind, desired) {
     const actor = this._actor, adapter = getSystemAdapter();
-    if (!actor?.isOwner || !adapter?.toggleItemState || !['equip', 'attune'].includes(kind)) return;
+    if (!actor?.isOwner || !adapter?.toggleItemState || !['equip', 'attune', 'prepare'].includes(kind)) return;
+    if (kind === 'prepare') return this._toggleSpellPreparation(actor, adapter, id);
     const key = `${this._actorKey(actor)}:${id}:${kind}`;
     if (this._itemStatePending.has(key)) return;
     this._itemStatePending.add(key);
+    const disabled = [];
     for (const button of this.element?.querySelectorAll('[data-hud-item-state]') || []) {
-      if (button.dataset.itemId === id && button.dataset.hudItemState === kind) button.disabled = true;
+      if (button.dataset.itemId === id && button.dataset.hudItemState === kind && !button.disabled) {
+        button.disabled = true;
+        disabled.push(button);
+      }
     }
-    try { await adapter.toggleItemState(actor, id, kind); await this.refresh(); }
-    catch (error) { console.warn(`${LOG} | ⚠️ Item ${kind} update denied`, error); ui.notifications?.warn(error.message || 'Cannot update item.'); }
-    finally { this._itemStatePending.delete(key); }
+    try {
+      await adapter.toggleItemState(actor, id, kind, desired);
+      await this.refresh();
+    }
+    catch (error) {
+      console.warn(`${LOG} | ⚠️ Item ${kind} update denied`, error);
+      ui.notifications?.warn(error.message || 'Cannot update item.');
+    }
+    finally {
+      this._itemStatePending.delete(key);
+      // Recover original buttons if the update or refresh was denied.
+      for (const button of disabled) if (button.isConnected) button.disabled = false;
+    }
+  }
+
+  /** Apply the native state to the existing control as soon as the mutation
+   * finishes. Do not disable an editable button during a request: native
+   * disabled controls can lose pointer/focus state under a stationary cursor.
+   * The per-Item guard blocks duplicate outstanding requests instead. */
+  _syncPreparationControl(actor, adapter, id, busy = false) {
+    if (this._actorKey(actor) !== this._actorKey()) return;
+    const control = adapter.getPreparationControl?.(actor, id, this._preparationEditActive());
+    for (const button of this.element?.querySelectorAll('[data-hud-item-state="prepare"]') || []) {
+      if (button.dataset.itemId !== id) continue;
+      button.setAttribute('aria-busy', String(busy));
+      if (!control) { button.disabled = true; continue; }
+      button.dataset.preparationTarget = String(control.desired);
+      button.dataset.preparationStatus = control.label;
+      button.disabled = !control.editable;
+      button.title = control.title;
+      button.setAttribute('aria-pressed', String(control.state));
+      button.setAttribute('aria-label', `${control.title}: ${actor.items?.get(id)?.name ?? ''}`);
+      button.classList.toggle('is-active', control.state);
+      button.classList.toggle('is-always', control.always);
+      const icon = button.querySelector('i');
+      if (icon) icon.className = control.icon;
+    }
+  }
+
+  async _toggleSpellPreparation(actor, adapter, id) {
+    if (!this._preparationEditActive() || this._filterPending?.has('showUnpreparedSpells')
+      || this._filterPending?.has('editPreparation')) return;
+    const key = `${this._actorKey(actor)}:${id}:prepare`;
+    if (this._itemStatePending.has(key)) return;
+    // Resolve the desired value from the current native Item every time. A
+    // stale highlighted DOM button must never send the same explicit value.
+    const control = adapter.getPreparationControl?.(actor, id, true);
+    if (!control?.editable) return;
+    this._itemStatePending.add(key);
+    try {
+      this._syncPreparationControl(actor, adapter, id, true);
+      await adapter.toggleItemState(actor, id, 'prepare', control.desired, true);
+    } catch (error) {
+      console.warn(`${LOG} | ⚠️ Item prepare update denied`, error);
+      ui.notifications?.warn(error.message || 'Cannot update spell preparation.');
+    } finally {
+      this._itemStatePending.delete(key);
+      this._syncPreparationControl(actor, adapter, id);
+    }
+    // The native mutation is complete: do not hold the click lock while a
+    // full HUD refresh catches up. The next deliberate click can toggle now.
+    try { await this._refreshSpellBrowser(); }
+    catch (error) { console.warn(`${LOG} | Could not refresh preparation`, error); }
   }
 
   async _adjustCategoryResource(resourceId, delta) {
@@ -722,6 +941,7 @@ export class ZFTActionHud extends HandlebarsMixin(AppV2) {
       .some(button => button.dataset.hudCategory === this._activeCategory);
     this._browserOpen = Boolean(open && hasCategory && !game.settings.get(MODULE_ID, 'hudCollapsed'));
     popup.hidden = !this._browserOpen;
+    if (!this._browserOpen && this._browserResize) this._cancelBrowserResize();
     for (const button of this.element.querySelectorAll('[data-hud-category]')) {
       const active = this._browserOpen && button.dataset.hudCategory === this._activeCategory;
       button.classList.toggle('is-active', active);
@@ -786,8 +1006,12 @@ export class ZFTActionHud extends HandlebarsMixin(AppV2) {
     // Serialize settings writes, so rapid clicks cannot lose earlier categories.
     const operation = async () => {
       const saved = game.settings.get(MODULE_ID, 'browserExpandedGroups') || {};
+      // The spell filter can temporarily remove entire level groups. Keep their
+      // stored manual expansion state so toggling them back on restores it.
+      const nextStates = category === 'spells'
+        ? { ...(saved[actorKey]?.[category] || {}), ...states } : states;
       await game.settings.set(MODULE_ID, 'browserExpandedGroups', {
-        ...saved, [actorKey]: { ...(saved[actorKey] || {}), [category]: states }
+        ...saved, [actorKey]: { ...(saved[actorKey] || {}), [category]: nextStates }
       });
     };
     this._expandedSave = this._expandedSave.catch(() => {}).then(operation);
@@ -805,7 +1029,9 @@ export class ZFTActionHud extends HandlebarsMixin(AppV2) {
       if (search) search.value = stored.search;
       // Saved manual states take priority over temporary search auto-expansion.
       this._applySavedGroupState(panel);
-      if (this._browserOpen && panel.dataset.categoryPanel === this._activeCategory) this._filterActiveCategory();
+      if (this._browserOpen && panel.dataset.categoryPanel === this._activeCategory) {
+        this._filterActiveCategory(panel.dataset.categoryPanel === 'spells' && Boolean(stored.search?.trim()));
+      }
       const scroll = panel.querySelector('.zft-hud-groups');
       if (scroll) scroll.scrollTop = stored.scrollTop;
     }
@@ -1022,17 +1248,28 @@ export class ZFTActionHud extends HandlebarsMixin(AppV2) {
 
     const bounds = root.getBoundingClientRect();
     const scale = this._scale();
+    // CSS anchors the popup 8 logical pixels away from the HUD and may
+    // include the existing effects-strip offset when opening downward.
+    const sideOffset = root.querySelector('.zft-hud-effects-strip[data-side="below"]')
+      ? (parseFloat(root.style.getPropertyValue('--zft-effects-bottom-offset')) || 0) * scale : 0;
     const placement = choosePanelPlacement({
       hudTop: bounds.top,
       hudBottom: bounds.bottom,
-      viewportHeight: window.innerHeight
+      viewportHeight: window.innerHeight,
+      gap: 8 * scale,
+      bottomOffset: sideOffset,
+      maximumHeight: Number.MAX_SAFE_INTEGER
     });
+    const available = placement.available;
+    const preferred = this._browserHeightPreview ?? game.settings.get(MODULE_ID, 'browserHeight');
+    const geometry = browserHeightGeometry(preferred, available, scale);
+    this._browserPlacement = { ...geometry, side: placement.side, scale };
 
     root.classList.toggle('zft-menu-down', placement.side === 'bottom');
     root.dataset.panelSide = placement.side;
-    // The root is zoomed for UI scaling, but available space is measured in viewport pixels.
-    popup.style.maxHeight = `${Math.floor(placement.maxHeight / scale)}px`;
-
+    popup.dataset.resized = String(geometry.custom);
+    popup.style.maxHeight = `${geometry.maxHeight}px`;
+    popup.style.height = geometry.custom ? `${geometry.height}px` : '';
     // dev.73: every category shares one outer frame width, staggered from the
     // displayed HUD. No content measurement or resizing of category grids.
     // Layout dimensions are physical viewport pixels until converted for zoom.
@@ -1052,6 +1289,108 @@ export class ZFTActionHud extends HandlebarsMixin(AppV2) {
     });
     popup.style.right = 'auto';
     popup.style.left = `${(constrainedLeft - rootBounds.left) / scale}px`;
+    const handle = popup.querySelector('[data-hud-browser-resize]');
+    if (handle) {
+      const actual = Math.min(geometry.max, Math.max(0, Math.round(popup.getBoundingClientRect().height / scale)));
+      handle.setAttribute('aria-valuemin', String(Math.min(geometry.min, actual)));
+      handle.setAttribute('aria-valuemax', String(geometry.max));
+      handle.setAttribute('aria-valuenow', String(actual));
+    }
+  }
+
+  _startBrowserResize(event) {
+    if (event.button !== 0 || !this._browserOpen || this._browserResize) return;
+    const popup = this.element?.querySelector('[data-hud-browser]');
+    const geometry = this._browserPlacement;
+    if (!popup || !geometry || geometry.max <= 0) return;
+    event.preventDefault(); event.stopPropagation();
+    this._itemPreview?.hide(true);
+    this._browserResize = { pointerId: event.pointerId, startY: event.clientY,
+      startHeight: popup.getBoundingClientRect().height / geometry.scale,
+      side: geometry.side, scale: geometry.scale, moved: false, priorPreview: this._browserHeightPreview };
+    document.addEventListener('pointermove', this._boundBrowserResizeMove);
+    document.addEventListener('pointerup', this._boundBrowserResizeEnd);
+    document.addEventListener('pointercancel', this._boundBrowserResizeEnd);
+  }
+
+  _moveBrowserResize(event) {
+    const drag = this._browserResize, geometry = this._browserPlacement;
+    if (!drag || drag.pointerId !== event.pointerId || !geometry) return;
+    // If the HUD changes sides while dragging, abandon the old coordinate frame.
+    if (geometry.side !== drag.side) { this._cancelBrowserResize(); return; }
+    const dy = event.clientY - drag.startY;
+    if (!drag.moved && Math.abs(dy) < 2) return;
+    event.preventDefault();
+    drag.moved = true;
+    this._browserHeightPreview = dragBrowserHeight(drag.startHeight, dy, drag.side, drag.scale, geometry.min, geometry.max);
+    this._placeBrowser();
+  }
+
+  _detachBrowserResize() {
+    document.removeEventListener('pointermove', this._boundBrowserResizeMove);
+    document.removeEventListener('pointerup', this._boundBrowserResizeEnd);
+    document.removeEventListener('pointercancel', this._boundBrowserResizeEnd);
+    const drag = this._browserResize;
+    this._browserResize = null;
+    return drag;
+  }
+
+  _cancelBrowserResize() {
+    const drag = this._detachBrowserResize();
+    if (drag?.moved) this._browserHeightPreview = drag.priorPreview;
+    if (this._browserOpen) this._placeBrowser();
+  }
+
+  _endBrowserResize(event) {
+    if (!this._browserResize || this._browserResize.pointerId !== event.pointerId) return;
+    if (event.type === 'pointercancel') { this._cancelBrowserResize(); return; }
+    const drag = this._detachBrowserResize();
+    if (drag?.moved) void this._saveBrowserHeight(this._browserHeightPreview);
+    else if (drag) this._browserHeightPreview = drag.priorPreview;
+  }
+
+  _keyBrowserResize(event) {
+    const geometry = this._browserPlacement;
+    const popup = this.element?.querySelector('[data-hud-browser]');
+    if (!geometry || !popup || !this._browserOpen || this._browserResize) return;
+    const step = event.shiftKey ? 80 : 24;
+    const now = popup.getBoundingClientRect().height / geometry.scale;
+    let requested;
+    switch (event.key) {
+      case 'Home': requested = 0; break;
+      case 'End': requested = geometry.max; break;
+      case 'ArrowUp': requested = now + (geometry.side === 'top' ? step : -step); break;
+      case 'ArrowDown': requested = now + (geometry.side === 'bottom' ? step : -step); break;
+      default: return;
+    }
+    event.preventDefault(); event.stopPropagation();
+    if (event.key !== 'Home') requested = Math.max(geometry.min, Math.min(geometry.max, Math.round(requested)));
+    void this._saveBrowserHeight(requested);
+  }
+
+  async _saveBrowserHeight(height) {
+    if (!Number.isFinite(height) || height < 0) return;
+    // Serial client setting commits prevent fast keyboard/drag actions from
+    // writing an earlier value last. No render or actor update is required.
+    const ticket = {};
+    this._browserHeightTicket = ticket;
+    this._browserHeightPreview = height;
+    this._placeBrowser();
+    const operation = (this._browserHeightSave ?? Promise.resolve()).catch(() => {})
+      .then(() => game.settings.set(MODULE_ID, 'browserHeight', height));
+    this._browserHeightSave = operation;
+    try { await operation; }
+    catch (error) {
+      console.warn(`${LOG} | Could not save action browser height`, error);
+      ui.notifications?.warn('Could not save browser height.');
+    } finally {
+      if (this._browserHeightTicket === ticket) {
+        this._browserHeightTicket = null;
+        if (this._browserResize) this._browserResize.priorPreview = null;
+        else this._browserHeightPreview = null;
+        this._placeBrowser();
+      }
+    }
   }
 
   _watchSidebarPosition() {
@@ -1063,8 +1402,8 @@ export class ZFTActionHud extends HandlebarsMixin(AppV2) {
       const position = game.settings.get(MODULE_ID, 'hudPosition') || DEFAULT_POSITION;
       if (position.mode !== 'floating') {
         this._applyPosition();
-        this._placeBrowser();
         this._placeEffectDock();
+        this._placeBrowser();
         if (this._hpPanelOpen) this._positionHpPanel();
       }
     });
@@ -1442,9 +1781,9 @@ export class ZFTActionHud extends HandlebarsMixin(AppV2) {
     const scale = this._scale();
     this.element.style.left = `${x / scale}px`;
     this.element.style.top = `${y / scale}px`;
+    this._placeEffectDock();
     this._placeBrowser();
     if (this._hpPanelOpen) this._positionHpPanel();
-    this._placeEffectDock();
     this._hudScaleControl.position();
     this._customHotbar?.place();
   }
@@ -1465,16 +1804,34 @@ export class ZFTActionHud extends HandlebarsMixin(AppV2) {
     }
   }
 
-  async refresh() {
-    if (!game.settings.get(MODULE_ID, 'enabled')) {
-      if (this.rendered) await this.close();
-      return;
-    }
-    this._captureBrowserState();
-    await this.render(true);
+  /** Coalesce simultaneous Item hooks and preference updates while guaranteeing
+   * one last render from the latest document and client-setting state.
+   * AppV2 renders must not race and leave a previous spell list on screen. */
+  refresh() {
+    this._refreshRequested = true;
+    if (this._refreshPromise) return this._refreshPromise;
+    this._refreshPromise = Promise.resolve().then(async () => {
+      try {
+        while (this._refreshRequested) {
+          this._refreshRequested = false;
+          if (!game.settings.get(MODULE_ID, 'enabled')) {
+            if (this.rendered) await this.close();
+            continue;
+          }
+          this._captureBrowserState();
+          await this.render(true);
+        }
+      } finally { this._refreshPromise = null; }
+    });
+    return this._refreshPromise;
   }
 
   async _onClose(options) {
+    this._editPreparation = false;
+    if (this._browserResize) {
+      const drag = this._detachBrowserResize();
+      this._browserHeightPreview = drag.priorPreview;
+    }
     this._effectTooltips.destroy();
     this._itemPreview.destroy();
     this._sidebarResizeObserver?.disconnect();

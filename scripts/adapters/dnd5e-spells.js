@@ -53,6 +53,56 @@ export function findActivity(item, activityId) {
   return fromCollection ?? listActivities(item).find(act => (act?.id ?? act?._id) === activityId) ?? null;
 }
 
+// Verified against the 5.2.5 native CONFIG.DND5E.spellPreparationStates.
+// These are mutually exclusive native Item states, not HUD flags.
+export const SPELL_PREPARATION = Object.freeze({ unprepared: 0, prepared: 1, always: 2 });
+
+/** Native preparation applies only to leveled spells whose method prepares. */
+export function isLeveledPreparationSpell(item) {
+  const system = item?.system;
+  if (item?.type !== 'spell' || !Number.isInteger(system?.level)
+      || system.level < 1 || system.level > 9) return false;
+  return typeof system.canPrepare === 'boolean'
+    ? system.canPrepare : ['spell', 'pact'].includes(system.method);
+}
+
+/** One authoritative classification for browser filtering and state controls.
+ * Unknown/missing native states remain visible but cannot be edited in HUD.
+ */
+export function getSpellPreparationState(item) {
+  if (!isLeveledPreparationSpell(item)) return null;
+  const value = item.system.prepared;
+  return Object.keys(SPELL_PREPARATION).find(key => SPELL_PREPARATION[key] === value) ?? null;
+}
+
+export function isUnpreparedSpell(item) {
+  return getSpellPreparationState(item) === 'unprepared';
+}
+
+/** Mirrors the 5.2.5 character sheet's merged class/subclass spellcasting data.
+ * Do not calculate spell limits or count cards in the browser.
+ */
+export function getDnd5ePreparationSummary(actor) {
+  return Object.values(actor?.spellcastingClasses ?? {})
+    .sort((a, b) => (b.system?.levels ?? 0) - (a.system?.levels ?? 0))
+    .flatMap(item => {
+      const sc = item.spellcasting;
+      const prep = sc?.preparation;
+      if (!Number.isInteger(prep?.value) || prep.value < 0) return [];
+      // An absent/empty native formula can evaluate to zero for classes with
+      // no reported allowance. Do not present that as an enforced zero limit.
+      const hasMax = Number.isFinite(prep.max) && prep.max >= 0
+        && (prep.max > 0 || Boolean(prep.formula?.trim?.()));
+      if (!hasMax && prep.value === 0) return [];
+      const name = (item.system?.spellcasting?.progression === sc.progression
+        ? item.name : item.subclass?.name) || item.name;
+      return [{ label: name, display: hasMax ? `${prep.value}/${prep.max}` : String(prep.value),
+        overLimit: hasMax && prep.value > prep.max,
+        title: hasMax ? `${name}: ${prep.value} of ${prep.max} spells prepared`
+          : `${name}: ${prep.value} spells prepared (no native allowance reported)` }];
+    });
+}
+
 export function spellGroup(item) {
   const method = String(item?.system?.method ?? 'spell').toLowerCase();
   const level = Number(item?.system?.level);
@@ -66,9 +116,9 @@ export function spellGroup(item) {
   // Keep Pact Magic spells together under the Pact pool, including spells
   // granted by a multiclass Warlock. Cantrips still use the Cantrips group.
   if (method === 'pact') return { id: 'pact-slots', label: 'Pact Magic', order: 20 };
-  // D&D5e character sheets include known but unprepared spells (e.g., Heal
-  // from the supplied Bard/Warlock fixture). Show them; native Item.use()
-  // remains responsible for preparing/casting validation and automation.
+  // Classify ordinary spells regardless of preparation. The browser applies
+  // its personal visibility filter later; native Item.use() remains responsible
+  // for casting validation and automation.
   if (Number.isInteger(level) && level >= 1 && level <= 9) {
     return { id: `level-${level}`, label: SPELL_LEVELS[level], order: 3 + level };
   }

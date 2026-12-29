@@ -1,4 +1,4 @@
-/* ZFT Action HUD v0.1.1. Shared geometry, theme-specific color tokens. */
+/* ZFT Action HUD v0.2.0. Shared geometry, theme-specific color tokens. */
 #zft-action-hud {
   --zft-scale:1;
   --zft-hud-opacity:90%;
@@ -1577,3 +1577,63 @@
 #zft-action-hud-effect-tooltip.zft-hud-effect-tooltip .zft-effect-tip-footer {
   background:color-mix(in srgb,var(--zft-panel) 78%,transparent);
 }
+
+/* v0.2.0-dev.5: compact labeled title-bar controls shared by category browsers. */
+#zft-action-hud .zft-hud-popup-header .zft-hud-group-toggle-all {
+  flex:0 0 auto;width:auto;height:25px;min-width:25px;padding:2px 6px;gap:4px;white-space:nowrap;
+}
+#zft-action-hud .zft-hud-popup-header {flex-wrap:wrap;gap:4px 7px;}
+#zft-action-hud .zft-hud-popup-header .zft-hud-group-toggle-all:disabled {opacity:.45;cursor:default;}
+#zft-action-hud .zft-hud-popup-header .zft-hud-group-toggle-all:focus-visible {outline:2px solid currentColor;outline-offset:1px;}
+#zft-action-hud .zft-hud-preparation-summary {
+  display:flex;flex:none;flex-wrap:wrap;align-items:center;gap:5px;padding:6px 9px;
+  max-height:96px;overflow-y:auto;border-bottom:1px solid var(--zft-border);
+}
+#zft-action-hud .zft-hud-preparation-title {
+  color:var(--zft-context-accent,var(--zft-accent-bright));font-size:11px;font-weight:700;margin-right:2px;
+}
+#zft-action-hud .zft-hud-preparation-summary .zft-hud-resource.is-over-limit {
+  border-color:#d97355;color:var(--zft-text);
+}
+#zft-action-hud .zft-hud-preparation-summary .is-over-limit .zft-hud-resource-value {text-decoration:underline;}
+/* Sheet-style preparation symbols: solid sun, outlined sun, always certificate.
+   Keep read-only states fully legible, with a visible border only in edit mode. */
+#zft-action-hud .zft-hud-item-state.zft-hud-spell-prepare {
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 24px;
+  width:24px;min-width:24px;height:24px;margin:2px;padding:0;opacity:1;
+  border:1px solid var(--zft-border);border-radius:4px;background:var(--zft-panel2);
+  color:var(--zft-muted);font-size:13px;
+}
+#zft-action-hud .zft-hud-spell-prepare.is-active {
+  border-color:var(--zft-context-accent,var(--zft-accent-bright));
+  color:var(--zft-context-accent,var(--zft-accent-bright));
+}
+#zft-action-hud .zft-hud-item-state.zft-hud-spell-prepare[aria-busy="true"] {cursor:progress;filter:brightness(.8);}
+#zft-action-hud .zft-hud-item-state.zft-hud-spell-prepare:disabled {
+  opacity:1;cursor:default;border-color:transparent;background:transparent;filter:none;pointer-events:auto;
+}
+@media (max-width:760px) {
+  #zft-action-hud [data-category-panel="spells"] .zft-hud-group-items:has(.zft-hud-spell-prepare) {grid-template-columns:1fr;}
+}
+
+
+/* v0.2.0-dev.3: shared vertical-only category browser resizing.
+   With no user height, retain the original natural height and scroll cap. */
+#zft-action-hud .zft-hud-browser-resize {
+  flex:0 0 13px;display:flex;align-items:center;justify-content:center;
+  order:-1;min-height:13px;cursor:ns-resize;touch-action:none;user-select:none;
+  background:var(--zft-panel2);border-bottom:1px solid var(--zft-border);
+}
+#zft-action-hud.zft-menu-down .zft-hud-browser-resize {
+  order:1;border-bottom:0;border-top:1px solid var(--zft-border);
+}
+#zft-action-hud .zft-hud-browser-resize span {
+  display:block;width:38px;height:5px;border-top:1px solid currentColor;
+  border-bottom:1px solid currentColor;color:var(--zft-muted);pointer-events:none;
+}
+#zft-action-hud .zft-hud-browser-resize:hover span,
+#zft-action-hud .zft-hud-browser-resize:focus-visible span {color:var(--zft-context-accent,var(--zft-accent-bright));}
+#zft-action-hud .zft-hud-browser-resize:focus-visible {outline:2px solid var(--zft-context-accent,var(--zft-accent-bright));outline-offset:-2px;}
+#zft-action-hud .zft-hud-popup[data-resized="true"] > .zft-hud-category-panel:not([hidden]) {flex:1 1 auto;}
+#zft-action-hud .zft-hud-popup[data-resized="true"] .zft-hud-groups {max-height:none;}
+#zft-action-hud .zft-hud-popup[data-resized="true"] :is(.zft-hud-popup-header,.zft-hud-browser-filters,.zft-hud-search,.zft-hud-popup-note) {flex-shrink:0;}
